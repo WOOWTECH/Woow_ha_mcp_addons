@@ -113,6 +113,7 @@ class StageTests(unittest.TestCase):
             'create_profiles': Mock(return_value=created[:18] if fault == 'nineteen only' else created),
             'credentials': Mock(return_value=found), 'restore_picture': Mock(side_effect=values),
             'tree_snapshot': Mock(return_value={'state.json': ()}), 'check_revoked_restore': Mock(),
+            'check_n8n_catalogs': Mock(),
             'profiles_up': AsyncMock(return_value=pids), 'check_refused': AsyncMock(),
             'child_ports': Mock(return_value=pids), 'stop_within': Mock(return_value=1),
         }
@@ -139,6 +140,7 @@ class StageTests(unittest.TestCase):
                 replacements['check_refused'].assert_awaited_once_with('client', found, checks.initialize_message())
                 self.assertEqual(len(probe.check_restore_log.call_args.kwargs['revoked']), 20)
                 probe.stop.assert_not_called()
+            replacements['check_n8n_catalogs'].assert_not_called()
 
     def test_twenty_accounts_restart_then_restore_with_all_old_credentials_refused(self):
         self.run_stage()

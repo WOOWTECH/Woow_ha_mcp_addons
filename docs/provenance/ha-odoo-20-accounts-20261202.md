@@ -44,6 +44,14 @@ Python 3.13.15、Node 22.23.5；CI pin 為 Python 3.13.16／Node 26.13.1。這�
 
 20 帳號 token lookup：cached mean/p95 270.3/284.0 µs、unknown 272.8/283.3 µs、全部 state 重讀 2365.0/2646.7 µs；是本機量測，非 HA 硬體結果。
 
+## PR #143 source CI 修正（2026-12-02）
+
+主流程推送 `d727aade9f1a22621293a91010035b1d8300a1c3` 後，[WOOW addon release 46907348775](https://github.com/WOOWTECH/Woow_ha_mcp_addons/actions/runs/46907348775) 的 `checks` 在 packaging unittest 出現 1 error（407 tests、5 skipped），尚未執行 `packaging/unit.sh`。`test_n8n_runs_the_stage_and_checks_each_profile_s_catalog` 用 Odoo 作為非 n8n 對照，誤入新 20 帳號 stage，讀取 runner 不存在的 `/sys/fs/cgroup/memory/memory.limit_in_bytes` 而拋出 `FileNotFoundError`。先前本地有 cgroup 檔，5 GiB 不符的 `AssertionError` 被測試 harness 收集後忽略，造成該案例假通過。
+
+修正只涉及測試：通用三帳號 harness 改以其餘五個產品作對照，並逐一斷言沒有收集到失敗；Odoo 專屬 stage 測試另斷言從未呼叫 n8n catalog 檢查。實際 OCI 的 cgroup／5 GiB／20 帳號保護及 workflow 不變。先加失敗斷言的 red case 確實失敗（`evidence/pr143-catalog-red-01/output.log`），修正後兩個受影響檔共 **71 tests 通過，19.831 s**（`evidence/pr143-packaging-green-01/output.log`）。`packaging/validate.py` 與三帳本零漂移檢查通過（`evidence/pr143-validate-01`、`evidence/pr143-ledger-01`）；沒有重跑完整 core／UI／packaging，也沒有建映像。
+
+同次 run 的 `readiness` 是 `ghcr.io/woowtech/amd64-mcp-odoo:0.5.3` 匿名拉取 HTTP 404；`Upgrade comparison / runtime` 與 `/ compare` 同樣因未發布該映像失敗。[Release train 46907349221](https://github.com/WOOWTECH/Woow_ha_mcp_addons/actions/runs/46907349221) 通過。主流程需先推本修正、以更新後完整 PR head SHA dispatch `release.yaml`（`app=odoo`、原 `release/*` 分支）；candidate 通過後仍由 owner 實際批准 `public-release`，發布映像並補實證紀錄後才重跑 readiness／升級比較。本地修正不代表這些遠端關卡已通過。
+
 ## 實際 OCI 20 帳號入口與未完成關卡
 
 原有 `container_profiles.stage` 只建 default + 2 extras，不能驗收 20。現在 GitHub `release.yaml` 的 `supply_chain.py candidate` → `container_acceptance.py` → `container_probe.py` → `container_profiles.stage` 對 Odoo 必定進入 [container_odoo_twenty.py](../../packaging/container_odoo_twenty.py)。不用新 workflow 或手動追加測試，不影響其他產品原本三帳號探針。

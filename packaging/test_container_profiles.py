@@ -1336,8 +1336,13 @@ class StageTests(unittest.TestCase):
         self.assertEqual(events[:9], ['marker ended', 'detect', 'create', 'credentials', 'start', 'ready', 'up',
                                       'catalogs', 'routing'])
         self.assertEqual(calls['catalogs'], [((inputs.created,), {})])
-        events, _, _, _ = self.run_stage(app='odoo')
-        self.assertNotIn('catalogs', events)
+        # Odoo delegates to its dedicated twenty-account OCI stage, whose unit tests check the same exclusion.
+        # This harness replaces only the generic three-account stage's steps; it must never read host cgroups.
+        for app in ('hermes', 'emqx', 'litellm', 'nextcloud', 'headscale'):
+            with self.subTest(app=app):
+                events, _, failures, _ = self.run_stage(app=app)
+                self.assertEqual(failures, [])
+                self.assertNotIn('catalogs', events)
 
 
 class TrainBCommandLineTests(unittest.TestCase):
