@@ -895,8 +895,8 @@ def test_a_profiles_directory_that_cannot_be_listed_stops_the_start(tmp_path, lo
 
 def test_a_restore_of_states_as_large_as_the_store_takes_still_finishes(tmp_path, log_scan):
     """The record shows each profile's policy as stored, and the store takes a state of up to 64 KiB. The default
-    profile, five indexed profiles and two orphans (a deletion's rmtree that failed) with policies that large (each
-    policy validator at its bound) make a record far over 256 KiB: it fits RECORD_LIMIT (1 MiB), so their restore
+    profile, nineteen indexed profiles and ten orphans (a deletion's rmtree that failed) with policies that large (each
+    policy validator at its bound) make a record over 1 MiB: it fits RECORD_LIMIT (2 MiB), so their restore
     finishes instead of stopping at every start."""
     disk = Disk(tmp_path, log_scan)
     assert disk.start(enabled=True) == restore_lock.Outcome()
@@ -907,18 +907,18 @@ def test_a_restore_of_states_as_large_as_the_store_takes_still_finishes(tmp_path
                      odoo_allowed_methods=[f'model_{n:03d}.method_' + 'm' * 234 for n in range(60)])
     finally:
         store.close()
-    indexed = [letter * 24 for letter in 'abcde']
-    orphans = ['f' * 24, '0' * 24]
+    indexed = [f'{number:08x}' + 'a' * 16 for number in range(19)]
+    orphans = [f'{number:08x}' + 'b' * 16 for number in range(10)]
     for profile_id in indexed:
-        disk.add(profile_id)  # a new profile copies the default profile's policy (DQ-02)
-    for profile_id, label in zip(orphans, ('Ledger Foxtrot', 'Ledger Zulu')):
-        disk.add(profile_id, indexed=False, label=label)
+        disk.add(profile_id, label='Ledger indexed ' + profile_id[:8])  # copies the default policy (DQ-02)
+    for profile_id in orphans:
+        disk.add(profile_id, indexed=False, label='Ledger orphan ' + profile_id[:8])
     disk.restore(disk.backup())
     assert disk.start(enabled=True).restored
     for where in (DEFAULT, *indexed, *orphans):
         assert disk.tokens(where)[0] is None
         assert 60_000 < (disk.directory(where) / 'state.json').stat().st_size < 65_536
-    assert 262_144 < (disk.data / profiles.RESTORE_RECORD_NAME).stat().st_size <= restore_lock.RECORD_LIMIT
+    assert 1048576 < (disk.data / profiles.RESTORE_RECORD_NAME).stat().st_size <= restore_lock.RECORD_LIMIT == 2 * 1048576
     assert [row['id'] for row in record_of(disk)['profiles']] == [DEFAULT, *sorted(indexed + orphans)]
     assert MARKER not in disk.names()
 
@@ -1185,7 +1185,7 @@ async def test_nothing_chmods_or_chowns_the_sentinel(tmp_path, log_scan, monkeyp
     disk = with_profiles(tmp_path, log_scan, orphan=False, quarantine=False)
     monkeypatch.setattr(profiles, 'port_occupied', lambda port: None)
     monkeypatch.setattr(profiles, 'memory_limit_mib', lambda: None)
-    monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 4096)
+    monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 5120)
     targets = recorded_targets(monkeypatch)
     key = sentinel_key(disk.data)  # each phase below checks the targets it made (an inode number freed is reused)
     async with multi_profile_runtime(PRODUCT, disk.data, children=children_of(disk.data, (A,))) as runtime:

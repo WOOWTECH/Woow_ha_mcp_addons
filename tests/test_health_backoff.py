@@ -470,11 +470,11 @@ async def test_settle_waits_for_a_running_check_instead_of_probing_again(tmp_pat
 
 async def test_every_profile_has_its_own_monitor_client_and_staggered_start(tmp_path, log_scan):
     """The default profile's monitor checks at once; the k-th additional one first checks 15 + 15 x k / (limit + 1) s
-    after it starts (Odoo, limit 5: 17.5, 20, 22.5 s); every monitor uses its own profile's child client."""
+    after it starts (Odoo, limit 19: 15.75, 16.5, 17.25 s); every monitor uses its own profile's child client."""
     async with manager_rig(tmp_path, extras=3) as rig:
         watch(log_scan, rig)
         monitors = [rig.health(p) for p in ['default', *rig.extras]]
-        assert [monitor.first_check_after for monitor in monitors] == [0, 17.5, 20.0, 22.5]
+        assert [monitor.first_check_after for monitor in monitors] == [0, 15.75, 16.5, 17.25]
         assert all(monitor.client is rig.entry(p).runtime.child for monitor, p in zip(monitors, ['default', *rig.extras]))
         assert len({id(monitor.client) for monitor in monitors}) == 4
         assert all((monitor.tolerance, monitor.auth_backoff, monitor.own_child_only) == (2, health.AUTH_BACKOFF, True)

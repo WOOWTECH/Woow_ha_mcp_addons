@@ -45,7 +45,7 @@
 |---|---|
 | 帳號（profile） | 一組後端連線與憑證、一把 MCP token、一份工具政策、一個子程式；帳號之間隔離 |
 | 預設帳號 | id `default`，就是今天的 `/data/mcp/state.json`；升級後 token、網址、設定都不變 |
-| 額外帳號 | id 是 24 位小寫 hex，目錄 `/data/mcp/profiles/<id>/`；最多 min(5、產品上限、記憶體條件) 個（各產品見第 5 節） |
+| 額外帳號 | id 是 24 位小寫 hex，目錄 `/data/mcp/profiles/<id>/`；最多 min(19、產品上限、記憶體條件) 個（各產品見第 5 節） |
 | 帳號範圍路徑 | `{base}/api/*` 裡第 3.1 節全域路徑以外的路徑 |
 | 開通 | 產品在 `features.MULTI_PROFILE_PRODUCTS` 裡；判斷一律呼叫 `features.enabled(product)`，呼叫時才讀 |
 | 休眠帳號 | 產品沒開通、磁碟上卻有帳號資料時的額外帳號；開機在任何 listener 前撤銷 token（第 1.3 節） |
@@ -353,7 +353,7 @@ HM-30、HM-31）補齊；細節在括號裡的節。
     n8n 0.5.0 的 CHANGELOG 已照實寫，預計下一版補（`unreleased-changes.md` 第 3.2、6 節）。
 13. 子程式 port 3000 也做 spawn 前檢查：被佔就 `blocked`、照看門狗重試。
 14. add-on log 多生命週期 WARNING（帳號只寫 id 前 8 碼；含 IPv6 試綁被平台擋的一行；第 7 節 log 事件）。
-15. 開機時把 soft `RLIMIT_NOFILE` 提到需要量＋25%（Odoo 約 680，不超過 hard）；讀不到或提不上去時只服務預設帳號、記一行 WARNING，
+15. 開機時把 soft `RLIMIT_NOFILE` 提到需要量＋25%（Odoo 0.5.3 為 1,730；需要量 1,384，不超過 hard）；讀不到或提不上去時只服務預設帳號、記一行 WARNING，
     建立帳號回 409 `profile_limit_reached`（`limit` 0）（第 5 節 FD 那一點）。
 
 **後端設定（第 3.1 節）**
@@ -635,7 +635,7 @@ MCP SDK 的 Streamable HTTP 以 `str(id)` 當回應串流的鍵（mcp 2.3.0 `ser
   之後同一個 id 可以再用：只擋進行中的（拿到回覆就用同一個 id 再送的用戶端，遇到的是已經放掉的 id）。
 - **上限，滿了放行**：登記表全 add-on 一份（開通時 `ProfileManager` 建立、各帳號共用；沒開通時只有預設帳號，自己一份），兩層上限：全表 512 筆
   （`inflight_ids.MAX_ENTRIES`），與每帳號自己的轉送名額（預設帳號 32、額外帳號 16，第 5 節）。理由：一個請求登記一個 id、持有一個轉送名額
-  到它結束，所以一個帳號登記的 id 不會比它的轉送名額多；全表 512 大於全 add-on 最多同時持有的量（Odoo：32＋5×16＝112，是各產品最大的）。
+  到它結束，所以一個帳號登記的 id 不會比它的轉送名額多；全表 512 大於全 add-on 最多同時持有的量（Odoo：32＋19×16＝336，是各產品最大的）。
   兩層都要在漏放（程式錯誤）時才會碰到，作用是讓一個帳號填不滿全表而使別的帳號的檢查失效，記憶體也有界。PaaS 是全表 20000、每帳號 1/4：
   它在轉送名額之前就登記，等名額的請求也算。放不下（全表或帳號）、或 id 超過 256 個字（`MAX_ID_LENGTH`，同 `request_limits.head_tail_id` 讀 id 的
   上限；整數超過 1,024 位元也算）就不登記、不拒絕，照常轉送（等於沒有這個檢查，和今天一樣）並記一行節流 WARNING。寧可少擋一個違規用戶端，
@@ -842,7 +842,7 @@ HM-10）、還原與休眠通知（HM-13c 定案）：
 不進目錄名、log、MCP 回覆。
 
 **還原紀錄**（`restore-record`，HM-13b 寫、HM-13c 讀；HM-13b 定案寫入的格式，HM-13c 讀的時候可以再定顯示與核對的欄位）：
-`/data/mcp/restore-record.json`（0600，暫存檔＋fsync＋replace＋目錄 fsync，最多 1 MiB：每列是 state 的一部分，state 最多 64 KiB；預設帳號、索引裡的 5 個加 10 個孤兒的 state 都到上限也放得下，超過只會是手工拼的備份，守門停下），守門最近寫的一份紀錄（還原、休眠撤銷，或全部撤銷重建的；下面 HM-13c 審查修正那段）：
+`/data/mcp/restore-record.json`（0600，暫存檔＋fsync＋replace＋目錄 fsync，最多 2 MiB：每列是 state 的一部分，state 最多 64 KiB；預設帳號、索引裡的 19 個加 10 個孤兒的 state 都到上限也放得下；超過仍停止守門），守門最近寫的一份紀錄（還原、休眠撤銷，或全部撤銷重建的；下面 HM-13c 審查修正那段）：
 `{"version":1,"restore":null|{"at","marker","sentinel"},"dormant":null|{"at"},"index":"absent"|"ok"|"corrupt","profiles":[列…],`
 `"quarantined":[{"name","id","new"}…],"profiles_directory":"absent"|"present"|"unlistable","other_entries":<數字>}`（`unlistable`：`profiles`
 不是目錄；是目錄卻列不出來時守門停下、不寫紀錄，第 1.3 節；`restore-record.json` 的名稱被目錄占用時先移開，#120）；每列鍵照這個順序：
@@ -917,9 +917,9 @@ PaaS 另帶 `message` 文字，HA 不帶（面板只認代碼，§8.8 #49）。
 | `profile_label_invalid` | 422 | 名稱違反第 3.6 節規則 | `code` | ⑪ | 不出現 | 422 字串（只檢長度 1～80） | §8.8 #35 | 新 | HM-10、HM-11 |
 | `profile_default_immutable` | 422 | 改名或刪除預設帳號 | `code` | ⑪ | 不出現 | 422 字串 | 本體多 `code` | 新 | HM-10 |
 | `profile_label_conflict` | 409 | NFKC＋casefold 後和既有名稱或保留名稱相同 | `code` | ⑪ | 不出現 | 409 `"Profile label already exists"` | §8.8 #35（判重較嚴） | 新 | HM-10 |
-| `profile_limit_reached` | 409 | 已到 min(5、產品上限)（各產品見第 5 節）；HM-10 定案：FD 上限提不到額外帳號要的量、add-on 只服務預設帳號時（第 5 節，HM-08）`limit` 是 0，什麼都不寫（重啟後它也不會被服務） | `code`、`limit` | ⑪ | 不出現 | 409，同欄位＋`message`（PaaS 沒有 FD 預算） | 同（少 `message`） | 新 | HM-10；`tests/test_profile_admin_api.py` |
+| `profile_limit_reached` | 409 | 已到 min(19、產品上限)（各產品見第 5 節）；HM-10 定案：FD 上限提不到額外帳號要的量、add-on 只服務預設帳號時（第 5 節，HM-08）`limit` 是 0，什麼都不寫（重啟後它也不會被服務） | `code`、`limit` | ⑪ | 不出現 | 409，同欄位＋`message`（PaaS 沒有 FD 預算） | 同（少 `message`） | 新 | HM-10；`tests/test_profile_admin_api.py` |
 | `profile_memory_insufficient` | 409 | 記憶體條件不夠再開一個 | `code`、`limit`、`required_memory_mib`、`memory_limit_mib`（讀得到 cgroup 才有）、`available_memory_mib`（HA 另帶） | ⑪ | 不出現 | 409，`limit`、`memory_limit_mib`、`required_memory_mib`＋`message` | §8.8 #19 | 新 | HM-09、HM-10；`tests/test_profile_admin_api.py`。HM-10 定案：讀得到 cgroup 時照 PaaS（`limit`＝記憶體容得下的額外帳號數、`required_memory_mib`＝256＋(現有額外帳號數＋2)×每子程式 MiB、`memory_limit_mib`，`available_memory_mib` 是 MemAvailable 或讀不到時 `null`）；讀不到 cgroup 時看 MemAvailable 夠不夠再起一個子程式（每子程式 MiB＋256，同 HM-09 起子程式的規則）：`limit`＝現有額外帳號數、`required_memory_mib`＝每子程式 MiB＋256、`available_memory_mib`；MemAvailable 讀不到就照建立並記一行 WARNING（不假設夠） |
-| `profile_port_unavailable` | 409 | 18000～18099 找不到空 port（避開 3000、8081、8099、索引與執行中子程式的 port、試綁失敗的；HA 只用這 100 個，PaaS 到 65535，帳號最多 5 個所以沒差） | `code` | ⑪ | 不出現 | 409 `"No child port available"` | 本體多 `code` | 新 | HM-09、HM-10 |
+| `profile_port_unavailable` | 409 | 18000～18099 找不到空 port（避開 3000、8081、8099、索引與執行中子程式的 port、試綁失敗的；HA 只用這 100 個，PaaS 到 65535，額外帳號最多 19 個，仍在配發範圍內） | `code` | ⑪ | 不出現 | 409 `"No child port available"` | 本體多 `code` | 新 | HM-09、HM-10 |
 | `profile_product_unsupported` | 409 | 產品不在七產品（OpenDesign、Odoo Manage）卻收到建立；正常不會開通，屬防呆 | `code` | ⑪ | 不出現 | OpenDesign 可開 3 個 | §8.8 #43 | 新 | HM-07、HM-10 |
 | `endpoint_global` | 409 | 對額外帳號 `PUT endpoint`（在 If-Match 之後，什麼都不寫；DQ-13） | `code` | ⑪ | 不出現 | 不存 endpoint | §8.8 #27 | 新 | HM-10；`tests/test_profile_admin_api.py` |
 | `restore_review_required` | 409 | 還原或休眠後、該帳號還沒「已核對」就 `token/rotate`，或開通後會換 token 的 `backend`、`backend/patch`（HM-12 換 Odoo 身分、HM-22 換 Nextcloud 身分；HM-13c 審查 S-3）（HM-13c：還原紀錄裡它的權杖是守門撤銷的、`reviewed_at` 是 `null`；在 If-Match、Idempotency-Key 之後判斷，什麼都不寫、不留收據，面板放掉識別碼；紀錄讀不到時改回 503 `{"error":"state unavailable"}`，一律擋，出路是全部撤銷重建紀錄）。待核對不一定是已撤銷：開關關時沒有關卡，開關關期間重新產生的權杖（例如還原撤銷後的預設帳號）重新開通後那一列仍待核對、權杖卻有效；所以發新權杖的兩條路徑都接這個關卡：`token/rotate`，與 HM-12 的換身分換 token（在 If-Match 與新來源檢查之後、停舊子程式之前判斷，子程式不停、什麼都不寫、不發布；紀錄讀不到時同樣 503；只換密碼、初次設定、token 已撤銷這些不換 token 的存檔照常）。後者是 HM-13c 審查 S-3，主對話 2026-11-17 定、和 HM-12 合併時補；面板在存檔收到它時沿用這個代碼的文字，再說明換後端身分會換權杖、這次沒存（身分欄位照存檔的產品寫：`Hui/contracts.js` 的 `identityChange`，HM-22 審查 MF-1） | `code` | ⑪ | 不出現 | 手冊步驟 9 核對後才發 | §8.8 #58 | 新 | HM-13c；`tests/test_restore_review.py` |
@@ -999,6 +999,14 @@ PaaS 另帶 `message` 文字，HA 不帶（面板只認代碼，§8.8 #49）。
 - 轉送名額等 1 秒逾時：503 `{"error":"request denied"}`（開通後改成第 2.4 節的 `-32003`；沒開通時也沒有排隊上限、保留名額與排隊中斷線監看）。
 
 ## 5. 名額與記憶體數值（DQ-07＋DQ-29 採 (a)；暫定，HM-19c 量測後定案）
+
+**0.5.3 候選修訂（2026-12-02，使用者授權）**：只有 Odoo 提高至預設＋19＝20 帳號，索引結構與面板清單分別最多 19 個額外帳號、20 列；其他產品配額不變。下方六帳號／3 GiB 的 HM-19c 歷史推算不能當作 0.5.3 的驗收證據。
+
+- 完整准入需要量：256＋76＋2,000＋150＋512＋221＋352＋64×16＝**4,591 MiB**。MemAvailable 路徑先扣 256 再比 4,335；cgroup 路徑直接比 4,591。4 GiB 拒絕，5 GiB 純函式可放行；未知記憶體仍拒絕開通額外帳號。此門檻按產品配額估算，不因實際只建少數帳號而下降。
+- 176 條 GET（24＋19×8）各 2 MiB，`ODOO_STREAM_RESERVE_MIB` 自動成為 352。回覆票券仍是共用 8 張／512 MiB，預設上限 3 張、每額外帳號 1 張；同時超額回覆照舊回忙碌。20 帳號不是 20 份大型回覆預留量。
+- 8081 外框 672；FD 需要量 1,384、目標 1,730；同時啟動額外子程式最多 2 個。所有准入、FD、回應、取消和還原保護保留。低 RAM 不刪除帳號、不輪替 token；一般重啟穩定，多帳號 restore／revoke-all 撤銷全部 20 把 token。
+- 日誌節流快取最多 512 筆，容納 20×16 個一般拒絕情境及同時存在的共享 token 群組；不斷變動的群組仍受既有有界 LRU 淘汰規則。日誌只顯示短 id，不顯示 label、token 或憑證。還原紀錄提高到有界的 2 MiB，格式版本不變。
+- 0.5.2 不能讀取超過 5 個額外帳號的索引。升級前備份，回退使用相容備份及既有核對流程。尚待容器容量、正式升級與 HA 實機驗收；本地測試不是發布批准。
 
 | 項目 | 預設帳號（開通後） | 每個額外帳號 | 今天（沒開通） |
 |---|---|---|---|
@@ -1112,7 +1120,7 @@ PaaS 另帶 `message` 文字，HA 不帶（面板只認代碼，§8.8 #49）。
     `json.dumps`）、限制元素多的小 body 的並行數，或改保留量與份額；不改就不能發版。
 - FD：開通後啟動時把 soft `RLIMIT_NOFILE` 提到「需要量＋25%」（最壞約 500，推估），不超過 hard；hard 不夠就不開額外帳號、記一行 WARNING。
   HM-08 定案：需要量＝8081 外框＋8099 的 64＋預設帳號 40＋每個額外帳號 24（照產品上限算）＋角色查詢 8＋每個子程式 4＋基本 64
-  （Odoo 544，＋25% 是 680）；讀不到或設不上也算不夠（不假設，HM-03a 實測 HAOS 的值）。不夠時 8081 外框維持 64、只服務預設帳號；
+  （Odoo 0.5.3：1,384，＋25% 是 1,730）；讀不到或設不上也算不夠（不假設，HM-03a 實測 HAOS 的值）。不夠時 8081 外框維持 64、只服務預設帳號；
   HM-10：這時建立帳號回 409 `profile_limit_reached`（`limit` 0），什麼都不寫。
 - 零命中的請求（錯 token）不佔准入（`tests/test_profile_quotas.py::test_a_wrong_token_takes_no_admission_and_gets_todays_answer`）。
 - 未帶 token 的半開連線、閒置的 keep-alive 連線撐滿 8081 外框是既有問題（G2 S7），不在範圍：外框是全 add-on 共用的連線數，滿了之後
@@ -1128,7 +1136,7 @@ PaaS 另帶 `message` 文字，HA 不帶（面板只認代碼，§8.8 #49）。
 
 | 產品 | 額外帳號上限 | 每子程式 MiB | 8081 外框（64＋32×上限） | PaaS（@69ac425） |
 |---|---|---|---|---|
-| Odoo | 5 | 100 | 224 | 5／100 MiB（`apps/odoo/odoo_mcp_admin/main.py:47-48`） |
+| Odoo（0.5.3 候選） | 19 | 100 | 672 | 5／100 MiB（`apps/odoo/odoo_mcp_admin/main.py:47-48`） |
 | n8n | 2 | 300 | 128 | 2／300 MiB（`apps/n8n/n8n_mcp_admin/main.py:35-36`） |
 | Hermes | 3 | 160（暫定：Hermes 開通的 HAOS 驗收至少 60 分鐘負載量測後定，量法見 `docs/operations/acceptance.md`「Hermes 開通（HM-24）」；PaaS 實測負載後 160～168 MiB、不回落，R02 C-04） | 160 | 預設 3／160 MiB |
 | EMQX、LiteLLM、Nextcloud、Headscale | 3 | 160 | 160 | 預設 3／160 MiB（`Pc/launch_policy.py:152-154`） |
@@ -1137,7 +1145,7 @@ PaaS 另帶 `message` 文字，HA 不帶（面板只認代碼，§8.8 #49）。
 - 保留量 256 MiB（照 PaaS `PROFILE_MEMORY_RESERVE_MIB`，`Pc/profiles.py:47`）；上限另受總上限 5 限制（`Pc/profiles.py:45`）。
 - 讀得到 cgroup `memory.max` 時照 PaaS 公式：額外帳號上限＝min(產品上限, max(1, ⌊(memory.max－256)÷每子程式 MiB⌋)－1)；
   `required_memory_mib`＝256＋(額外帳號數＋1)×每子程式 MiB（`Pc/profiles.py:170-174`、`:309-314`）。
-- 這張表的數字也用在 FD 預算（上一段）與 T-02（第 6 個額外帳號 409）；計畫的暫定上限也是 Odoo 5、n8n 2、其他 3（計畫 §8.4 DQ-03 的說明）。
+- 這張表的數字也用在 FD 預算（上一段）與 T-02（第 20 個額外帳號／第 21 個總帳號 409）；Odoo 0.5.3 為 19、n8n 2、其他 3（計畫 §8.4 DQ-03 的說明）。
 
 ## 6. 回覆處理公平排程的門檻（HM-30；暫定：HM-30 實作、HM-19c 在目標硬體量測後定案；要放寬須使用者同意）
 

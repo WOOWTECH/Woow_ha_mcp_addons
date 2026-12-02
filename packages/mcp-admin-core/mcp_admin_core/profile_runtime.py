@@ -1058,6 +1058,8 @@ class ProfileManager:
             self.dispatcher = AdminDispatcher(self, self.admin)
             default = await self.add(DEFAULT_PROFILE, self.store, port=self.port)
             self._stack.push_async_callback(default.runtime.aclose)
+            # Enumerate at close, including panel-created profiles, without retaining deleted entries in callbacks.
+            self._stack.push_async_callback(self._close_extras)
             self.mcp_app = McpDispatcher(self, self.reports)
             self.index = profiles.read_index(self.layout.index)
             if self.index.state == profiles.INDEX_CORRUPT:
@@ -1104,7 +1106,6 @@ class ProfileManager:
                 logger.warning('multi-profile: profile %s could not be opened; it is not served',
                                profiles.log_id(item.id))
                 continue
-            self._stack.push_async_callback(self._close_extra, entry)
         # Profile directories not served (orphans; or, with an unusable index or no file budget, every one): never
         # opened or routed, their tokens read once for the reply mask.
         indexed = {item.id for item in self.index.entries}
@@ -1130,9 +1131,12 @@ class ProfileManager:
             logger.warning('multi-profile: profiles %s share a token or child token (a copied directory?); a request '
                            'with a shared token is refused (503)', ', '.join(profiles.log_id(p) for p in group))
 
-    async def _close_extra(self, entry):
-        if self._entries.get(entry.profile_id) is entry:
-            await self.remove(entry.profile_id)
+    async def _close_extras(self):
+        # ExitStack still closes the remaining stores/clients if one profile's close raises.
+        async with AsyncExitStack() as stack:
+            for profile_id in self._entries:
+                if profile_id != DEFAULT_PROFILE:
+                    stack.push_async_callback(self.remove, profile_id)
 
     async def aclose(self):
         """Close every runtime: every child stopped at once first (stop_all), then the additional profiles' runtimes

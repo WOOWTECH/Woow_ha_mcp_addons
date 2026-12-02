@@ -193,7 +193,7 @@ def no_test_bind(monkeypatch):
     from mcp_admin_core import profiles
     monkeypatch.setattr(profiles, 'port_occupied', lambda port: None)  # tests/owned_network.py: 18000-18099
     monkeypatch.setattr(profiles, 'memory_limit_mib', lambda: None)
-    monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 4096)
+    monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 5120)
 
 
 # ---- the origin rule and the log's rendering (the PaaS cases, on HA's line) ----

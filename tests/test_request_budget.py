@@ -209,53 +209,53 @@ def test_switched_off_counts_one_account_and_switched_on_the_products_capacity(m
     additional-profile capacity (PaaS: 1 + current_profile_capacity().limit), each with the product's child estimate."""
     module = rb()
     assert module.runtime_inputs('odoo', switched_on=False) == (1, 100)
-    assert module.runtime_inputs('odoo', switched_on=True) == (6, 100)
+    assert module.runtime_inputs('odoo', switched_on=True) == (20, 100)
     assert module.runtime_inputs('n8n', switched_on=True) == (3, 300)
     assert module.runtime_inputs('hermes', switched_on=True) == (4, 160)
     assert module.runtime_inputs('opendesign', switched_on=True) == (1, 160)  # no additional profile (DQ-28)
     assert module.runtime_inputs(None, switched_on=True) == (1, 160)
     # under a cgroup limit, the memory caps the capacity as the profile capacity does: 600 MiB fits 3 Odoo children
     assert module.runtime_inputs('odoo', switched_on=True, memory_limit=600) == (3, 100)
-    ceiling(monkeypatch, 4096)
+    ceiling(monkeypatch, 5120)
     off, on = module.BudgetLimits.derive('odoo'), module.BudgetLimits.derive('odoo', switched_on=True)
-    assert off.total == int((4096 - 76 - 100 - 150) * MiB / 20)
-    assert on.total == int((4096 - 256 - 76 - 600 - 150 - 512 - 221 - 128) * MiB
+    assert off.total == int((5120 - 76 - 100 - 150) * MiB / 20)
+    assert on.total == int((5120 - 256 - 76 - 2000 - 150 - 512 - 221 - 352) * MiB
                            / module.ODOO_ADMISSION_AMPLIFICATION) < off.total
     assert off.small_minimum == 0
     assert module.BudgetLimits.derive('n8n', switched_on=True).small_minimum == 0
 
 
-def test_odoo_reply_and_body_reservations_fit_three_gib_without_relaxing_release_gate(monkeypatch):
-    module = ceiling(monkeypatch, 3072)
+def test_odoo_reply_and_body_reservations_fit_five_gib_without_relaxing_release_gate(monkeypatch):
+    module = ceiling(monkeypatch, 5120)
     limits = module.BudgetLimits.derive('odoo', switched_on=True)
     assert module.AMPLIFICATION == 20  # the §5 release gate, distinct from conservative admission
     assert module.ODOO_ADMISSION_AMPLIFICATION == 64
     assert limits.total >= 16 * MiB and limits.per_profile == 16 * MiB
-    accounted = (256 + 76 + 600 + 150 + 512 + 221 + 128  # 0.5.1: 64 GET streams x 2 MiB
+    accounted = (256 + 76 + 2000 + 150 + 512 + 221 + 352  # 0.5.3: 176 GET streams x 2 MiB
                  + limits.total / MiB * module.ODOO_ADMISSION_AMPLIFICATION)
-    assert accounted <= 3072
+    assert accounted <= 5120
     assert limits.small_minimum == 64 * 1024
-    assert module.odoo_switched_memory_fits(3072, 6, 'cgroup')
-    assert not module.odoo_switched_memory_fits(2048, 6, 'cgroup')
-    assert not module.odoo_switched_memory_fits(None, 6, 'none')
+    assert module.odoo_switched_memory_fits(5120, 20, 'cgroup')
+    assert not module.odoo_switched_memory_fits(2048, 20, 'cgroup')
+    assert not module.odoo_switched_memory_fits(None, 20, 'none')
 
 
 def test_odoo_host_memavailable_is_reserved_once_and_switched_off_is_unchanged(monkeypatch):
     module = ceiling(monkeypatch, 5970, 'meminfo')  # memory_ceiling already removed 256 MiB
     on = module.BudgetLimits.derive('odoo', switched_on=True)
-    assert on.total == int((5970 - 76 - 600 - 150 - 512 - 221 - 128) * MiB / 64)
+    assert on.total == int((5970 - 76 - 2000 - 150 - 512 - 221 - 352) * MiB / 64)
     off = module.BudgetLimits.derive('odoo', switched_on=False)
     assert off.total == int((5970 - 76 - 100 - 150) * MiB / 20)
 
 
 @pytest.mark.parametrize('ceiling_mib,source,fits', [
-    (2048, 'cgroup', False), (2966, 'cgroup', False), (2967, 'cgroup', True),  # 0.5.1: 2,839 + 128 stream MiB
-    (3072, 'cgroup', True), (2710, 'meminfo', False), (2711, 'meminfo', True),
+    (2048, 'cgroup', False), (4096, 'cgroup', False), (4590, 'cgroup', False), (4591, 'cgroup', True),
+    (5120, 'cgroup', True), (4334, 'meminfo', False), (4335, 'meminfo', True),
     (None, 'none', False),
 ])
 def test_odoo_activation_requires_joint_floor(ceiling_mib, source, fits):
     module = rb()
-    assert module.odoo_switched_memory_fits(ceiling_mib, 6, source) is fits
+    assert module.odoo_switched_memory_fits(ceiling_mib, 20, source) is fits
 
 
 async def test_odoo_small_body_reserves_before_parse_and_refunds_after_end():
@@ -672,7 +672,7 @@ def test_refusal_reports_are_throttled_per_profile_with_a_suppressed_count(log_s
                      'MCP gateway [profile=default]: line suppressed=2']
     from mcp_admin_core import profile_router
     assert profile_router.Reports().log is profile_router.logger  # a switched-on add-on's lines: the router's logger
-    assert (profile_router.REPORT_SECONDS, profile_router.MAX_REPORT_KEYS) == (60, 256)
+    assert (profile_router.REPORT_SECONDS, profile_router.MAX_REPORT_KEYS) == (60, 512)
 
 
 def test_a_switched_off_add_on_has_a_budget_of_its_own(monkeypatch, log_scan):

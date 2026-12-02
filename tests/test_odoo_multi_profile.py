@@ -39,7 +39,7 @@ LABELS = [f'Desk {number} Ops' for number in range(1, 6)]
 @pytest.fixture(autouse=True)
 def memory_readings(monkeypatch):
     monkeypatch.setattr(profiles, 'memory_limit_mib', lambda: None)
-    monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 4096)
+    monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 5120)
 
 
 def account(number):

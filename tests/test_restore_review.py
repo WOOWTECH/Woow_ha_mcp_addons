@@ -932,7 +932,7 @@ async def test_a_revoked_profile_waiting_for_its_review_saves_an_identity_change
     nothing (products.identity_rebound needs an active token), so it is saved as today, for the default profile and
     for B: 200 without token_rotated, the token still revoked, the review still waiting."""
     monkeypatch.setattr(profiles, 'memory_limit_mib', lambda: None)  # B's save starts its child whatever the host has
-    monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 4096)
+    monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 5120)
     data = restored_profiles(tmp_path)
     async with multi_profile_runtime(PRODUCT, data, children=children_of(data, (B, C))) as runtime:
         await settle(runtime, 'configured')

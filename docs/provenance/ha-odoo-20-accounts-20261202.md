@@ -1,0 +1,55 @@
+# HA Odoo 20 帳號候選來源（2026-12-02）
+
+範圍：`woow_mcp_odoo` 0.5.3 候選，HA 獨立實作；不複製 PaaS 整檔，不依賴 PaaS 的 merge。只有 Odoo 升版與增加帳號配額。這份紀錄不是映像、HAOS 或發佈核准。
+
+## 來源與工作隔離
+
+- 基準：`WOOWTECH/Woow_ha_mcp_addons` 的 `claude-delivery`，`ef585ffc288262a32c4276031b23240bc379ecd6`；沒有使用落後的 GitHub default `main`。
+- 穩定基準：`woow_mcp_odoo-v0.5.2`，`7dbec9ae84ae8ed6bc4b8a60e250ab24d2ef77ec`。
+- 專用 checkout：`/data/pi-agent/home/work/ha-mcp-20-accounts-20261202`；本地分支 `release/odoo-0.5.3-20-accounts-20261202`。本工作不 push、merge、deploy、建置或執行 OCI，也不開代理。
+- Remote refs 未發現 Odoo 0.5.3 tag／release branch 衝突；GitHub API 匿名存取受限，registry tag 是否可用仍由實際 release gate 重查，不能由本地 refs 推論。
+- 每次 clone、相依安裝與測試資料操作先執行 storage guard，預估額外 0.1–3 GiB，保留至少 30 GiB。相依安裝在本 checkout；Odoo 的兩個 wheel patch 先將 uv hardlink 複製成獨立檔案再改，沒有修改共享 runtime／cache。
+- 所有 pytest 均由 `evidence/run.py` 指定本任務 `evidence/<suite>/tmp` 的唯一 `--basetemp`；不使用預設 retention。`evidence/manifest.json`、`provision-manifest.json`、`browser*-manifest.json` 記錄目錄、PID、命令與退出碼。證據不提交。Packaging unittest 的 pilot 測試明確要求輸出在 checkout 外，因此使用本任務獨占 `/tmp/ha-mcp-20-accounts-20261202-packaging`；沒有使用 pytest 預設暫存區。
+
+## 實作與保護
+
+- `profiles.py` 的索引上限及 Odoo 額外配額為 19；其餘產品的政策配額、每帳號配額與權限不變。UI 接受至多 20 列，保留所有格式、id、default、重複、名稱、port、狀態驗證。
+- 保留完整 HA 資源公式：`256 + 76 + 20×100 + 150 + 512 + 221 + 352 + 64×16 = 4591 MiB`。這是准入推導，並非實測 RSS；4 GiB 拒絕額外帳號，5 GiB 可通過。未知／不足 RAM 保留全部帳號與 token，僅停用額外帳號；恢復容量後重啟可重新啟用。沒有照搬 PaaS 的較低門檻。
+- 20 個帳號共享 8 個回覆 ticket／512 MiB；預設最多 3 個、額外各最多 1 個。GET streams 上限 176，逐 stream 仍為 2 MiB；保留 request amplification 20、保守 admission factor 64、解析／回應保護。8081 listener 上限 672；FD 估計 1384、soft target 1730；hard limit 不足照原邏輯只服務預設帳號。啟動仍最多同時 2 個。
+- Refusal log 的有界 LRU 由 256 改為 512，避免 20 帳號的 320 個正常情況立刻逐出彼此；節流時間、遮罩與每帳號日誌上限不變。
+- Restore record 上限由 1 改為 2 MiB，容納 20 個接近 64 KiB 的帳號狀態再加 10 個 orphan；超限仍拒絕，格式／版本不變。Restore／revoke-all 撤銷所有 20 個 token，全部 child token 更新。
+- 20 帳號正常重啟回歸發現：舊 manager 只登記開機時的 extra，面板新增的 store／HTTP client 沒在關閉時釋放。改為關閉時列舉所有仍登記的 extra，逐一關閉；刪除過的 entry 不留在 callback 中。保留先平行停止所有 child、任一 close 失敗仍繼續關閉其餘的行為。
+- 核對周邊：健康檢查錯開時間按 19 配額重算；FD、stream、索引 encode、管理 API、warning cache、20 份日誌、20 子程序關閉、20 token lookup 與 UI fixture／瀏覽器案例同步。保留 unrelated token history 5 筆、其他產品配額、port 池 100、restore tree 512 entries／8 levels、inflight table 512 等原上限。
+- 8 個列管 runtime 檔的 SHA-256 與說明同步於 [runtime-patches.json](runtime-patches.json)。沒有改 launch/runtime tool handlers，不需重產工具面；工具清單檢查零漂移。
+
+## 本地驗證
+
+Python 3.13.15、Node 22.23.5；CI pin 為 Python 3.13.16／Node 26.13.1。這台機器沒有 Docker、HA CLI 或 sudo，不聲稱完整 CI 或實機驗收。
+
+| 驗證 | 結果與證據 |
+|---|---|
+| 核心、profile、request/stream、restore/revoke、管理 API、Origin、Odoo 多帳號／身分輪替（21 個檔） | 996 passed、1 deselected，225.58 s；`evidence/core-regressions-04/results.xml`。Deselected 為需要 root 的 UID10001 store owner 證明，留 CI，未修改斷言 |
+| Packaging 全套 unittest，含新 OCI 入口的 storage／protocol／failure-path 測試 | 407 tests，402 passed／5 skipped（root ownership 案例）；41.075 s；`evidence/packaging-all-02/output.log` |
+| Node UI 單元測試 | 127 passed；`evidence/ui-tests-02/output.log` |
+| Playwright 帳號操作回歸 | 20 passed（1.4 分鐘），包括 UI 選取所有 20 列、建立第 20 個、拒第 21 個與窄畫面；`evidence/browser-profiles/output.log`；fixture child 已正常關閉／reap |
+| UI build／closure | PASS：434 byte-identical fonts、435 本地引用、6 licenses；`evidence/ui-build-01`、`evidence/ui-closure` |
+| 新 OCI twenty-account probe 單獨測試 | 10 passed；`evidence/packaging-odoo20-02/output.log`；沒有啟動 OCI |
+| 全部 `test_odoo_*.py` 與 reply／inflight／child resources／provenance／upgrade 補充套件 | Odoo 168 passed；其餘 327 passed、6 個 upgrade-hook 案例遇 AF_UNIX 路徑過長（下述重驗通過）；`evidence/odoo-protections-01/results.xml`。與核心套件有重疊，不相加冒充獨立測試數 |
+| Store upgrade hooks 全檔重驗 | 24 passed，18.99 s；`evidence/h2/results.xml`。任務專用 plugin 只將 `tmp_path` 產生名稱縮為 `cN`，仍在 `evidence/h2/tmp`；不改測試／產品邏輯或網路保護，解決長 checkout 路徑超過 Linux AF_UNIX 108 bytes 的限制 |
+| Ledger／tool inventory | 三帳本 186／70／160 個摘要零漂移、無缺檔、無待安裝項；Odoo 41 工具與其餘產品工具面不變 |
+| Secret precheck | 釘版 gitleaks 8.28.0：本分支 commit range、HEAD source tree、完整 Git history 零命中；最終 commit 再驗，輸出 `evidence/secret-final-*/output.log`。沒有新增 scanner 例外 |
+| 來源 admission／其他靜態檢查 | `packaging/validate.py`、`git diff --check`、修改文件的相對連結與本產品 release-record 格式通過；以本地 SHA／release ref 模擬 `check_release.py` source-input admission 通過，沒有執行遠端 environment／registry gate |
+
+初次 red tests 如預期擋在舊 6 列／5 extras／1 MiB record；首次綠測試暴露上面的關閉漏登記，修正後通過。早期測試另有未安裝 runtime／未 build UI，以及 task 目錄繼承 setgid、pilot 輸出必須在 checkout 外等問題，均以本任務安裝／目錄修正解決，不改驗證條件。中止過一次未備妥環境的廣泛套件，只終止該測試自有 process group，不計為通過。
+
+20 帳號 token lookup：cached mean/p95 270.3/284.0 µs、unknown 272.8/283.3 µs、全部 state 重讀 2365.0/2646.7 µs；是本機量測，非 HA 硬體結果。
+
+## 實際 OCI 20 帳號入口與未完成關卡
+
+原有 `container_profiles.stage` 只建 default + 2 extras，不能驗收 20。現在 GitHub `release.yaml` 的 `supply_chain.py candidate` → `container_acceptance.py` → `container_probe.py` → `container_profiles.stage` 對 Odoo 必定進入 [container_odoo_twenty.py](../../packaging/container_odoo_twenty.py)。不用新 workflow 或手動追加測試，不影響其他產品原本三帳號探針。
+
+Odoo Docker invocation 固定 `--memory=5g --memory-swap=5g --cpus=2`，probe 總限時 900 s；每次等 20 child listening 至多 180 s。執行真 packaged entrypoint，停機建立 default + 19 的合成帳號，真實啟動 20 個 Odoo child，逐一及全配對驗證 Bearer／secret URL、session 與 child bearer 隔離；SIGKILL 最後一個 extra 後驗恢復且其他 PID 不變；正常重啟後再全數驗證 token、state、index 不變；Supervisor-style restore 後驗 20 token 撤銷、20 child token 更新、所有舊憑證遭拒，停止仍須 30 s 內且無 orphan。
+
+Job log 的 `PASS Odoo twenty-account OCI/mock:` JSON 輸出帳號數、首啟動／正常重啟時間、停止時間、cgroup peak MiB、OOM kill 數（必須 0）、ready 後非預期 child restart（必須 0）、tree entries 及總時間。保留實際數字後才能填結果；本地不填 PaaS 的數字代替 HA。探針的 mock backend、停機 storage fixture 不代表真 Odoo／HA Ingress／Supervisor 管理 API 驗收；HTTP 建滿與拒 21 另由 core 與 browser 測試驗證。
+
+發佈順序、人為 gate、候選自動流程與待填證據見 [0.5.3 發佈紀錄草稿](../operations/release-decision-odoo-0.5.3.md)。

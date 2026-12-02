@@ -598,12 +598,12 @@ async def test_each_profile_keeps_its_own_child_output(tmp_path, monkeypatch, lo
     """FM-65, T-18 (PaaS test_busy_profile_cannot_empty_a_quiet_profiles_logs_page, ..._keeps_its_own_newest_lines_up_
     to_its_cap, test_all_live_profiles_fit_in_the_buffer_limit, test_total_buffer_memory_stays_under_the_documented_
     ceiling): every profile's Supervisor keeps its own child output (contract 8.8 #29: 200 lines, 128 KiB each). A
-    flooded profile keeps its newest lines and empties no other profile's page; six profiles hold at most six times
+    flooded profile keeps its newest lines and empties no other profile's page; twenty profiles hold at most twenty times
     one buffer."""
     async with Profiles(tmp_path, monkeypatch, log_scan) as profiles:
         quiet = await profiles.open('default', port=DEFAULT_PORT)
         busy = [await profiles.open(f'extra{index}', port=EXTRA_PORT + index, profile_id=f'{index:024x}')
-                for index in range(1, 6)]
+                for index in range(1, 20)]
         for line in ('quiet one', 'quiet two'):
             quiet.runtime.supervisor.logs.append('stdout', line, 1)
         for profile in busy:
@@ -622,7 +622,7 @@ async def test_each_profile_keeps_its_own_child_output(tmp_path, monkeypatch, lo
             assert texts and all(text.startswith(profile.name + ' line ') for text in texts)
             assert texts[-1].startswith(f'{profile.name} line {MAX_ENTRIES * 3 - 1} ')
             assert len(texts) <= MAX_ENTRIES and page['bytes'] <= MAX_BYTES and page['dropped'] > 0
-        assert sum(page['bytes'] for page in pages.values()) <= 6 * MAX_BYTES
+        assert len(pages) == 20 and sum(page['bytes'] for page in pages.values()) <= 20 * MAX_BYTES
 
 
 async def test_each_profile_redacts_its_replies_with_its_own_secrets(tmp_path, monkeypatch, log_scan):

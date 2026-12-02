@@ -24,7 +24,8 @@ def switched(*products):
 def probe_run(app, network):
     """The docker run of the probe before HM-16, word for word."""
     probe = Path(acceptance.__file__).resolve().parent
-    return ['docker', 'run', '--rm', '--init', '--network', network, '--read-only',
+    resources = ['--memory=5g', '--memory-swap=5g', '--cpus=2'] if app == 'odoo' and features.enabled(app) else []
+    return ['docker', 'run', '--rm', '--init', '--network', network, '--read-only', *resources,
             '--tmpfs', '/data:rw,nosuid,nodev,mode=0755', '--tmpfs', '/tmp:rw,nosuid,nodev,mode=1777',
             '--mount', f'type=bind,source={probe},target=/probe-package,readonly',
             '--entrypoint', '/opt/woow/.venv/bin/python', IMAGE_ID, '/probe-package/container_probe.py', app]
@@ -126,8 +127,9 @@ class CandidateInvocationTests(unittest.TestCase):
                     ['docker', 'network', 'create', '--internal', '--driver', 'bridge',
                      f'woow-{app}-candidate-' + 'c' * 16], ['docker', 'network', 'inspect', NETWORK_ID],
                     probe_run(app, NETWORK_ID), ['docker', 'network', 'rm', NETWORK_ID]])
-                self.assertEqual(self.limits, [acceptance.MULTI_PROFILE_PROBE_SECONDS])
+                self.assertEqual(self.limits, [900 if app == 'odoo' else 360])
                 self.assertEqual(acceptance.MULTI_PROFILE_PROBE_SECONDS, 360)
+                self.assertEqual(acceptance.ODOO_TWENTY_PROBE_SECONDS, 900)
                 commands = self.invoke(app, run_fails=True)
                 self.assertEqual(commands[-1], ['docker', 'network', 'rm', NETWORK_ID])
 

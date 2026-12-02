@@ -79,7 +79,7 @@ async def verifier(user):
 def no_test_bind(monkeypatch):
     monkeypatch.setattr(profiles, 'port_occupied', lambda port: None)  # tests/owned_network.py: 18000-18099
     monkeypatch.setattr(profiles, 'memory_limit_mib', lambda: None)  # the test's memory, not the host's
-    monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 4096)
+    monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 5120)
 
 
 # ---- the route table ----
@@ -265,14 +265,14 @@ async def test_every_route_refuses_every_caller_who_is_not_an_administrator(tmp_
                         seen.append(answer(response))
             assert snapshot(runtime) == before
             rounds.append(seen)
-            # The next round: the limit reached (Odoo: 5), labels taken, B's index entry renamed.
+            # The next round: the limit reached (Odoo: 19), labels taken, B's index entry renamed.
             async with runtime.admin() as admin:
                 csrf = (await admin.get('/api/bootstrap', headers=ADMIN)).json()['csrf']
             async with GENUINE_CLIENT(transport=httpx.ASGITransport(app=runtime.admin_app, client=INGRESS),
                                       base_url='http://admin') as admin:
-                for label in ('Fresh Desk', LABELS[C], LABELS[D], LABELS[E]):
+                for label in ('Fresh Desk', LABELS[C], LABELS[D], LABELS[E], *(f'Desk {n}' for n in range(14))):
                     listed = await admin.get('/api/profiles', headers=ADMIN)
-                    if len(listed.json()['profiles']) > 5:
+                    if len(listed.json()['profiles']) > 19:
                         break
                     created = await admin.post('/api/profiles', json={'label': label}, headers={
                         **ADMIN, 'X-CSRF-Token': csrf, 'If-Match': listed.headers['etag'],

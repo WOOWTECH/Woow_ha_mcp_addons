@@ -131,9 +131,9 @@ REFUSAL_BODY_LIMIT = request_budget.SMALL_REQUEST_BYTES
 REFUSAL_READ_SECONDS = 2
 # One WARNING per profile and situation this often (the PaaS gateway_pool.REPORT_INTERVAL_SECONDS), remembering at most
 # this many situations (request_budget.Reports). HM-14 review S-4: every situation of every profile an add-on can have
-# must fit, or the oldest is forgotten before it comes round again and every line is written: a profile has 11 since
-# HM-14 and 16 since HM-31 (the budget, the idle body and four kinds of refused body), Odoo's 6 profiles 96, and the
-# shared-token groups count too (at most 57 for 6 profiles); 256 holds them.
+# must fit, or the oldest is forgotten before it comes round again and every line is written: sixteen situations
+# per profile since HM-31, now 320 for Odoo's twenty profiles. The bounded 512-key cache also holds shared-token
+# groups (at most ten disjoint groups at once); repeated changes of groups still use its bounded LRU eviction.
 REPORT_SECONDS = request_budget.REPORT_SECONDS
 MAX_REPORT_KEYS = request_budget.MAX_REPORT_KEYS
 MiB = 1024 * 1024

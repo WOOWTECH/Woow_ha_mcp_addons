@@ -54,7 +54,7 @@ from test_profile_runtime import ProfileChild, connection_of
 from test_single_profile_golden import (ADMIN, GENUINE_CLIENT, INGRESS, PROBE_ANSWERS, MockChild,
                                         NoProcessSupervisor, probe_name)
 
-EXTRA_PORTS = range(18000, 18006)  # additional profiles' index ports behind MockTransport (never connected)
+EXTRA_PORTS = range(18000, 18020)  # additional profiles' index ports behind MockTransport (never connected)
 # Every product whose runtime is run_product and that has additional profiles (n8n through apps/n8n/run.py since
 # HM-25; OpenDesign and Odoo Manage: none, DQ-28).
 SWITCHABLE = ('odoo', 'hermes', 'emqx', 'litellm', 'nextcloud', 'headscale', 'n8n')
@@ -63,8 +63,10 @@ CATALOG_STAND_IN = b'SQLite format 3\x00' + b'stand-in node catalog' * 64  # HM-
 
 def ids(count):
     """Distinct additional profile ids in creation order (24 lowercase hex)."""
-    assert count <= 6
-    return [letter * 24 for letter in 'abcdef'[:count]]
+    assert 0 <= count <= 20
+    # Preserve existing fixture IDs; later IDs have distinct log prefixes too.
+    values = [letter * 24 for letter in 'abcdef'] + [f'{number:08x}' + '0' * 16 for number in range(14)]
+    return values[:count]
 
 
 def stored(directory):

@@ -125,7 +125,7 @@ class TreeSnapshotTests(unittest.TestCase):
             'a readable file': (lambda d: (d / 'profiles' / B / 'state.json').chmod(0o644), 'not private'),
             'an open directory': (lambda d: (d / 'profiles').chmod(0o755), 'not private'),
             'an oversize file': (lambda d: private_file(d / profiles.RESTORE_RECORD_NAME,
-                                                        b'x' * (stage.MAX_FILE_BYTES + 1)), 'oversize entry'),
+                                                        b'x' * (restore_lock.RECORD_LIMIT + 1)), 'oversize entry'),
         }
         for label, (change, message) in changes.items():
             with self.subTest(label=label):
@@ -1169,7 +1169,7 @@ class StageTests(unittest.TestCase):
     by it, then rebuilt by the boot guard after the restore); a failure still stops the runtime it started, and the
     restored start's log is read only once it stopped."""
 
-    def run_stage(self, fail=None, verdicts=(CONSISTENT, CONSISTENT, CONSISTENT), app='odoo'):
+    def run_stage(self, fail=None, verdicts=(CONSISTENT, CONSISTENT, CONSISTENT), app='emqx'):
         """(events, the replaced steps' calls {name: [(args, kwargs)]}, failure messages, the stage's inputs). fail: a
         step's name (each of its calls fails) or (name, n) (its n-th call fails)."""
         events, calls, failures = [], {}, []

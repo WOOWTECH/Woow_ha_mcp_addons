@@ -73,7 +73,7 @@ export class ProfileListError extends UiError {
 export function profileRows(value) {
   const rows = value?.profiles;
   const invalid = () => { throw new ProfileListError(); };
-  if (!Array.isArray(rows) || rows.length < 1 || rows.length > 6) invalid();
+  if (!Array.isArray(rows) || rows.length < 1 || rows.length > 20) invalid();
   const seen = new Set();
   const result = [];
   for (const row of rows) {
