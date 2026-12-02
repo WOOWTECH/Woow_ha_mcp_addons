@@ -1,6 +1,6 @@
 # PaaS token history timestamp precision candidate
 
-PaaS token events can contain Python UTC timestamps with six fractional digits. HA 0.5.2 accepts only UTC whole seconds, so importing such history into that runtime must fail rather than truncate it. This candidate accepts the existing whole-second format and the exact six-digit microsecond format, validates the calendar date and UTC offset, and preserves the original text. Other history and owner timestamp fields retain their previous rules.
+PaaS token events can contain Python UTC timestamps with six fractional digits. HA 0.5.2 accepts only UTC whole seconds, so importing such history into that runtime must fail rather than truncate it. This candidate accepts the existing whole-second format and the exact six-digit microsecond format, validates the calendar date and UTC offset, and preserves the original text. The management UI also accepts both representations without modifying them. Other history and owner timestamp fields retain their previous rules.
 
 This is not a release or proof of a Supervisor restore. Existing 0.5.2 code rejects state containing fractional timestamps; rollback therefore requires restoring the prior addon and its pre-upgrade backup together. Do not edit or truncate history to force a downgrade. A PaaS conversion must continue to reject fractional timestamps until a trusted candidate image has been built, its exact digest selected and an end-to-end isolated restore verified.
 
