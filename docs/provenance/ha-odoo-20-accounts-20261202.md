@@ -61,3 +61,61 @@ Odoo Docker invocation 固定 `--memory=5g --memory-swap=5g --cpus=2`，probe �
 Job log 的 `PASS Odoo twenty-account OCI/mock:` JSON 輸出帳號數、首啟動／正常重啟時間、停止時間、cgroup peak MiB、OOM kill 數（必須 0）、ready 後非預期 child restart（必須 0）、tree entries 及總時間。保留實際數字後才能填結果；本地不填 PaaS 的數字代替 HA。探針的 mock backend、停機 storage fixture 不代表真 Odoo／HA Ingress／Supervisor 管理 API 驗收；HTTP 建滿與拒 21 另由 core 與 browser 測試驗證。
 
 發佈順序、人為 gate、候選自動流程與待填證據見 [0.5.3 發佈紀錄草稿](../operations/release-decision-odoo-0.5.3.md)。
+
+## 候選 supply-chain 診斷（2026-12-02）
+
+主流程推送 `6b9f5461e312d33b84f1ad0552d845a8c5cc2d2b` 後，source run
+[46911494406](https://github.com/WOOWTECH/Woow_ha_mcp_addons/actions/runs/46911494406) 的 `checks` 與
+[release run 46911503961](https://github.com/WOOWTECH/Woow_ha_mcp_addons/actions/runs/46911503961) 的 `gate` 均通過：
+各為 packaging 402 passed／5 skipped、browser 174 passed、Python 7251 passed／0 skipped。
+Source workflow 整體仍因未發布 0.5.3 的 readiness／upgrade comparison 失敗；不能將 source checks 的成功寫成整體成功。
+
+Release 的 candidate job `143600563839` 確實完成 HA Odoo 20 OCI/mock：20 帳號、5 GiB／2 CPU、
+112.96 s、首啟動 18.51 s、重啟 18.94 s、peak 1312.1 MiB、OOM 0、非預期 child restart 0、
+restore 撤銷 20、watchdog 恢復 1。建置 image ID 是
+`sha256:f38484a2260869e20f03f96bf485da6a6390260a47650f35541da0e3cab69d47`。
+這是該次 run 的實際 container/mock 證據，沒有 HAOS／真後端驗收聲明。
+
+同一 candidate 在 OCI 完成後以 `supply-chain gate CLOSED`、exit 1 結束。既有 log 沒有階段、例外類型或精確原因；
+J1900／handoff／artifact upload 均未執行，run 的 artifact 數為 0，publish skipped，未到 owner approval。
+不由輸出時間差推測是哪一個 scanner；父程序 stdout 可能緩衝。當時釘版 gitleaks 對本地該 SHA 的增量、HEAD tree、
+完整已取得 history 預檢通過，也不能據此排除遠端 refs／image layers／SBOM／CVE／license 問題。
+
+本次只修改 [supply_chain.py](../../packaging/supply_chain.py) 的診斷邊界及 CLI，附
+[離線回歸](../../packaging/test_supply_chain_diagnostics.py)。失敗時 stderr 保留一行固定前綴與 JSON，仍 exit 1，例如：
+
+```text
+supply-chain gate CLOSED; {"code": "tool-timeout", "schema": 1, "stage": "grype-db-update", "status": "closed"}
+```
+
+上例只是格式示例，不是本次失敗原因。所有輸出欄位只接受程式內固定詞彙；未知例外為 `unexpected-error`，
+不格式化 exception／cause／context，不輸出 scanner stdout/stderr、原始 JSON、secret matches、檔名、套件值、環境或 token。
+診斷行不是通過證據，也不加入或取代既有 candidate receipt／artifact。
+
+| 階段 | 可判別的失敗 |
+|---|---|
+| `source-preflight`、`source-secrets`、`history-secrets` | Git 前置條件與兩次獨立掃描；nonzero 是 `tool-exit`，不臆測為已證實 secret 命中 |
+| `image-export`、`image-layers`、`image-secrets`、`evidence-secrets` | 映像匯出、逐層綁定／解包、layer 與保留證據掃描；未核准的 report 是 `secret-findings` |
+| `sbom-generation`、`sbom-validation` | Syft 執行失敗與 JSON／image／scope 綁定驗證失敗 |
+| `grype-db-update`、`grype-scan`、`grype-report`、`grype-db-validation` | DB 下載、掃描、report 結構／版本、DB schema／checksum／freshness；可區別工具錯誤與 DB 過期 |
+| `licenses`、`cve-policy` | `license-missing`／`license-denied`、`cve-blocked`；判定順序與 owner 已核准的 policy 完全保留 |
+| `scanner-integrity`、`candidate-preflight`、`container`、`bundle-verification`、`image-verification`、`evidence-export` | 工具摘要、來源／映像身分、OCI、證據綁定及匯出失敗 |
+
+未修改任何 scanner pin、triage、license／CVE policy、workflow、owner environment、first-attempt 或 build-route 控制。
+結構比對確認原有 62 個 `require` 條件與所有工具命令的 AST 相同；掃描範圍、先後順序與 report 擦除仍保留。
+只有非 runtime 的 packaging 程式有變更，無新增 runtime ledger 項目。
+
+定向驗證：舊 CLI 兩個 red case 如預期缺少診斷；修改後診斷／既有 supply-chain／secret triage 共 **33 passed**
+（`evidence/supply-diagnostics-green-01/results.xml`）。其中以實際 candidate orchestration 加離線工具回應注入 15 種失敗，
+均 exit 1、不匯出 pass receipt、不印 candidate PASS，並確認下游掃描不會在前置失敗後繼續。
+測試涵蓋惡意例外字串、原始 stdout/stderr、環境值、ANSI／GitHub annotation 字元、非字串診斷欄位與 hash report 擦除。
+Handoff／registry／release admission／validator／secret-precheck 相依回歸 **60 passed**
+（`evidence/supply-diagnostics-consumers-01/results.xml`）；J1900 證據拒絕／CLI 相容性 **2 passed、41 deselected**
+（`evidence/supply-diagnostics-j1900-01/results.xml`）。本次合計 95 個定向測試通過，沒有重跑完整 core／UI／packaging。
+pytest 全部使用各自任務 evidence basetemp。`packaging/validate.py` 與三帳本 186／70／160 個摘要零漂移檢查通過
+（`evidence/supply-diagnostics-validate-01`、`evidence/supply-diagnostics-ledger-01`）。
+
+這項變更不能回溯還原先前已清除的 scanner payload，也未證明 supply-chain 已通過。主流程 review／push 新 commit 後，
+需以新完整 SHA 在既有 release 分支開新的 `release.yaml` first attempt；讀取該次固定診斷後修正真正原因。
+完整 candidate 通過後才進入 owner 的 `public-release` 實際 approval；其後仍須 published-image readiness、upgrade comparison、
+`check-approved`、`claude-delivery` PR merge、stable／Store 流程。

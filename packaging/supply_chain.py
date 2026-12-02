@@ -3,6 +3,7 @@
 No signing claim: provenance is an unsigned CI-generated in-toto Statement.
 Trust is the protected workflow/runner and independently reviewed approvals.
 """
+from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -22,21 +23,66 @@ CHECKS = ('source-secrets', 'history-secrets', 'image-secrets', 'vulnerabilities
 EVIDENCE = ('sbom.syft.json', 'sbom.spdx.json', 'scan-summary.json')
 PRODUCTS = tuple(json.loads((ROOT / 'packaging/inputs.json').read_text())['products'])  # 0.1.5: retired odoo-manage refused
 
+# Diagnostic vocabulary is code-owned, never derived from scanner data, paths,
+# exception text, commands or the environment. These are NOT passing gate receipts.
+STAGES = frozenset((
+    'unknown', 'command', 'candidate', 'candidate-preflight', 'container', 'scanner-integrity',
+    'source-preflight', 'source-secrets', 'history-secrets', 'image-export', 'image-layers',
+    'image-secrets', 'sbom-generation', 'sbom-validation', 'grype-db-update', 'grype-scan',
+    'policy-configuration', 'licenses', 'grype-report', 'grype-db-validation', 'cve-policy',
+    'evidence-assembly', 'bundle-verification', 'evidence-secrets', 'image-verification', 'evidence-export',
+))
+ERROR_CODES = frozenset((
+    'precondition', 'invalid-command', 'unexpected-error', 'tool-exit', 'tool-timeout',
+    'tool-unavailable', 'tool-error', 'tool-stderr', 'missing-evidence', 'invalid-json',
+    'secret-findings', 'license-missing', 'license-denied', 'grype-report-invalid',
+    'grype-db-invalid', 'grype-db-age', 'cve-blocked',
+))
+SECRET_STAGES = {label: label + '-secrets' for label in ('source', 'history', 'image', 'evidence')}
+
 
 class Closed(ValueError):
-    pass
+    def __init__(self, message, *, stage='unknown', code='precondition'):
+        super().__init__(message)
+        self.stage = stage
+        self.code = code
 
 
-def require(condition):
+@contextmanager
+def stage(name):
+    """Keep the innermost failure boundary without changing a gate decision."""
+    try:
+        yield
+    except Closed as error:
+        if error.stage == 'unknown':
+            error.stage = name
+        raise
+    except Exception:
+        raise Closed('stage failed; raw diagnostics suppressed', stage=name, code='unexpected-error') from None
+
+
+def failure_diagnostic(error):
+    # Recheck even Closed attributes at the output boundary. Never stringify an
+    # exception (including its cause/context), scanner report, argv or environment.
+    name = error.stage if isinstance(error, Closed) else None
+    code = error.code if isinstance(error, Closed) else None
+    return {'schema': 1, 'status': 'closed',
+            'stage': name if type(name) is str and name in STAGES else 'unknown',
+            'code': code if type(code) is str and code in ERROR_CODES else 'unexpected-error'}
+
+
+def require(condition, *, code='precondition'):
     if not condition:
-        raise Closed('supply-chain precondition failed')
+        raise Closed('supply-chain precondition failed', code=code)
 
 
 def read_json(path):
     try:
         return json.loads(path.read_text())
-    except (OSError, ValueError):
-        raise Closed('missing or malformed evidence') from None
+    except OSError:
+        raise Closed('missing or malformed evidence', code='missing-evidence') from None
+    except ValueError:
+        raise Closed('missing or malformed evidence', code='invalid-json') from None
 
 
 def sha(path):
@@ -58,27 +104,34 @@ def run(command, *, cwd=ROOT, env=None, reject_stderr=False):
         result = subprocess.run(command, cwd=cwd, env=env, stdout=subprocess.PIPE,
                                 stderr=subprocess.PIPE, check=True, timeout=900)
         if reject_stderr:
-            require(not result.stderr)
+            require(not result.stderr, code='tool-stderr')
         return result.stdout
-    except (OSError, subprocess.SubprocessError):
-        raise Closed('tool failed; raw diagnostics suppressed') from None
+    except subprocess.TimeoutExpired:
+        raise Closed('tool failed; raw diagnostics suppressed', code='tool-timeout') from None
+    except subprocess.CalledProcessError:
+        raise Closed('tool failed; raw diagnostics suppressed', code='tool-exit') from None
+    except OSError:
+        raise Closed('tool failed; raw diagnostics suppressed', code='tool-unavailable') from None
+    except subprocess.SubprocessError:
+        raise Closed('tool failed; raw diagnostics suppressed', code='tool-error') from None
 
 
 def write_json(path, value):
     path.write_text(json.dumps(value, sort_keys=True, indent=2) + '\n')
 
 
+@stage('grype-db-validation')
 def grype_db(report):
     # Normalise the DB descriptor: grype <=0.89 reports db.{schemaVersion,checksum,built};
     # grype 0.120 reports db.status.{schemaVersion 'v6.x', built, valid, from=...?checksum=sha256:...}.
     db = report.get('descriptor', {}).get('db', {})
     if isinstance(db.get('status'), dict):
         status = db['status']
-        require(status.get('valid') is True and not status.get('error'))
+        require(status.get('valid') is True and not status.get('error'), code='grype-db-invalid')
         match = re.search(r'[?&]checksum=sha256(?::|%3A)([0-9a-f]{64})(?:&|$)', str(status.get('from', '')))
         return {'schemaVersion': str(status.get('schemaVersion', '')).removeprefix('v'), 'built': status.get('built'),
                 'checksum': match.group(1) if match else ''}
-    require(not db.get('error'))
+    require(not db.get('error'), code='grype-db-invalid')
     return {'schemaVersion': str(db.get('schemaVersion', '')), 'built': db.get('built'), 'checksum': db.get('checksum', '')}
 
 
@@ -126,55 +179,65 @@ def known_binary_license(policy, package):
 
 
 def enforce_policy(sbom, vulnerabilities):
-    policy = read_json(ROOT / 'packaging/supply-chain-policy.json')
-    require(policy.get('debian_main_licenses', 'deny') in ('deny', 'accept')
-            and policy.get('or_expressions', 'deny') in ('deny', 'accept-if-any-allowed')
-            and isinstance(policy.get('known_binary_licenses', {}), dict)
-            and isinstance(policy.get('known_package_licenses', {}), dict)
-            and all(re.fullmatch(r'[a-z]+:[^:\s]+:[^:\s]+', k) and v in policy['allowed_licenses']
-                    for k, v in policy.get('known_package_licenses', {}).items())
-            and isinstance(policy.get('non_package_fixtures', []), list)
-            and all(isinstance(p, str) and p.startswith('/') and '*' not in p for p in policy.get('non_package_fixtures', []))
-            and all(v in policy['allowed_licenses'] for v in policy.get('known_binary_licenses', {}).values()))
-    require(policy['schema'] == 1 and policy['id'] == 'woow-conservative-v1'
-            and policy['unknown_or_missing_license'] == 'deny'
-            and policy['unfixed_vulnerabilities'] in ('include', 'exclude'))
-    require(isinstance(sbom.get('artifacts'), list) and bool(sbom['artifacts']))
-    fixtures = policy.get('non_package_fixtures', [])
-    for package in sbom['artifacts']:
-        if is_listed_fixture(fixtures, package):
-            continue
-        licenses = known_package_license(policy, package) or package.get('licenses')
-        if not licenses:
-            licenses = known_binary_license(policy, package)
-        require(isinstance(licenses, list) and bool(licenses))
-        for license_ in licenses:
-            require(license_allowed(policy, package, license_.get('value')))
-    descriptor = vulnerabilities.get('descriptor', {})
-    require(descriptor.get('name') == 'grype' and descriptor.get('version') == pins()['grype']['version'])
-    db = grype_db(vulnerabilities)
-    require(db['schemaVersion'].startswith('6.'))
-    require(bool(re.fullmatch(r'[0-9a-f]{64}', db.get('checksum', '').removeprefix('sha256:'))))
-    try:
-        age = (datetime.now(timezone.utc) - datetime.fromisoformat(db['built'].replace('Z', '+00:00'))).total_seconds()
-    except (KeyError, ValueError, TypeError):
-        raise Closed('missing database freshness') from None
-    require(0 <= age <= policy['grype_database_max_age_hours'] * 3600)
-    require(isinstance(vulnerabilities.get('matches'), list))
-    require(not vulnerabilities.get('ignoredMatches'))
-    # 'include': every blocked-severity match fails. 'exclude' (owner decision 2026-10-05): matches whose
-    # grype fix.state is exactly 'not-fixed' or 'wont-fix' are still reported in the scan evidence but do
-    # not block; 'fixed', missing, 'unknown' or any other state still fails.
-    for match in vulnerabilities['matches']:
-        vulnerability = match.get('vulnerability', {})
-        severity = vulnerability.get('severity')
-        require(severity in policy['known_severities'])
-        if severity in policy['blocked_severities']:
-            # Only an explicit upstream verdict may exempt a match; missing/unknown/other states block.
-            state = vulnerability.get('fix', {}).get('state')
-            require(policy['unfixed_vulnerabilities'] == 'exclude' and state in ('not-fixed', 'wont-fix'))
+    with stage('policy-configuration'):
+        policy = read_json(ROOT / 'packaging/supply-chain-policy.json')
+        require(policy.get('debian_main_licenses', 'deny') in ('deny', 'accept')
+                and policy.get('or_expressions', 'deny') in ('deny', 'accept-if-any-allowed')
+                and isinstance(policy.get('known_binary_licenses', {}), dict)
+                and isinstance(policy.get('known_package_licenses', {}), dict)
+                and all(re.fullmatch(r'[a-z]+:[^:\s]+:[^:\s]+', k) and v in policy['allowed_licenses']
+                        for k, v in policy.get('known_package_licenses', {}).items())
+                and isinstance(policy.get('non_package_fixtures', []), list)
+                and all(isinstance(p, str) and p.startswith('/') and '*' not in p for p in policy.get('non_package_fixtures', []))
+                and all(v in policy['allowed_licenses'] for v in policy.get('known_binary_licenses', {}).values()))
+        require(policy['schema'] == 1 and policy['id'] == 'woow-conservative-v1'
+                and policy['unknown_or_missing_license'] == 'deny'
+                and policy['unfixed_vulnerabilities'] in ('include', 'exclude'))
+    with stage('licenses'):
+        require(isinstance(sbom.get('artifacts'), list) and bool(sbom['artifacts']))
+        fixtures = policy.get('non_package_fixtures', [])
+        for package in sbom['artifacts']:
+            if is_listed_fixture(fixtures, package):
+                continue
+            licenses = known_package_license(policy, package) or package.get('licenses')
+            if not licenses:
+                licenses = known_binary_license(policy, package)
+            require(isinstance(licenses, list) and bool(licenses), code='license-missing')
+            for license_ in licenses:
+                require(license_allowed(policy, package, license_.get('value')), code='license-denied')
+    with stage('grype-report'):
+        descriptor = vulnerabilities.get('descriptor', {})
+        require(descriptor.get('name') == 'grype' and descriptor.get('version') == pins()['grype']['version'],
+                code='grype-report-invalid')
+    with stage('grype-db-validation'):
+        db = grype_db(vulnerabilities)
+        require(db['schemaVersion'].startswith('6.'), code='grype-db-invalid')
+        require(bool(re.fullmatch(r'[0-9a-f]{64}', db.get('checksum', '').removeprefix('sha256:'))),
+                code='grype-db-invalid')
+        try:
+            age = (datetime.now(timezone.utc) - datetime.fromisoformat(db['built'].replace('Z', '+00:00'))).total_seconds()
+        except (KeyError, ValueError, TypeError):
+            raise Closed('missing database freshness', code='grype-db-age') from None
+        require(0 <= age <= policy['grype_database_max_age_hours'] * 3600, code='grype-db-age')
+    with stage('grype-report'):
+        require(isinstance(vulnerabilities.get('matches'), list), code='grype-report-invalid')
+        require(not vulnerabilities.get('ignoredMatches'), code='grype-report-invalid')
+    with stage('cve-policy'):
+        # 'include': every blocked-severity match fails. 'exclude' (owner decision 2026-10-05): matches whose
+        # grype fix.state is exactly 'not-fixed' or 'wont-fix' are still reported in the scan evidence but do
+        # not block; 'fixed', missing, 'unknown' or any other state still fails.
+        for match in vulnerabilities['matches']:
+            vulnerability = match.get('vulnerability', {})
+            severity = vulnerability.get('severity')
+            require(severity in policy['known_severities'], code='grype-report-invalid')
+            if severity in policy['blocked_severities']:
+                # Only an explicit upstream verdict may exempt a match; missing/unknown/other states block.
+                state = vulnerability.get('fix', {}).get('state')
+                require(policy['unfixed_vulnerabilities'] == 'exclude' and state in ('not-fixed', 'wont-fix'),
+                        code='cve-blocked')
 
 
+@stage('sbom-validation')
 def validate_sbom(sbom, spdx, subject):
     require(sbom['descriptor']['name'] == 'syft' and sbom['descriptor']['version'] == pins()['syft']['version'])
     require(sbom['source']['type'] == 'image' and sbom['source']['metadata']['imageID'] == subject['image_id'])
@@ -196,6 +259,7 @@ def provenance(subject, directory):
                           'subject': subject, 'evidence': {n: sha(directory / n) for n in EVIDENCE}}}
 
 
+@stage('bundle-verification')
 def verify_bundle(directory, subject):
     try:
         summary = read_json(directory / 'scan-summary.json')
@@ -234,6 +298,7 @@ def inspect_image(app):
     return metadata
 
 
+@stage('image-verification')
 def verify_current(app, directory):
     subject = read_json(directory / 'subject.json')
     metadata = inspect_image(app)
@@ -253,6 +318,7 @@ def regular_files(archive, destination):
                 shutil.copyfileobj(source, target)
 
 
+@stage('image-layers')
 def unpack_image(archive_path, metadata, directory):
     scan = directory / 'image-files'
     scan.mkdir(mode=0o700)
@@ -354,6 +420,11 @@ def approved_image_findings():
 
 
 def secret_scan(tool, mode, target, private, label, env):
+    with stage(SECRET_STAGES.get(label, 'unknown')):
+        _secret_scan(tool, mode, target, private, label, env)
+
+
+def _secret_scan(tool, mode, target, private, label, env):
     config = private / 'gitleaks.toml'
     config.write_text(gitleaks_config())
     ignore = private / 'empty-ignore'
@@ -377,7 +448,7 @@ def secret_scan(tool, mode, target, private, label, env):
     run(command, cwd=private, env=env, reject_stderr=not hashed)
     findings = read_json(report)
     if not hashed:
-        require(findings == [])
+        require(findings == [], code='secret-findings')
         return
     try:
         allowed = approved_image_findings()
@@ -385,9 +456,10 @@ def secret_scan(tool, mode, target, private, label, env):
     finally:
         report.write_text('[]\n')  # never leave raw values behind, even on failure
         findings = None
-    require(isinstance(keys, list) and all(key in allowed for key in keys))
+    require(isinstance(keys, list) and all(key in allowed for key in keys), code='secret-findings')
 
 
+@stage('source-preflight')
 def source_scans(tool, private, env):
     require(run(['git', 'rev-parse', '--is-shallow-repository']).strip() == b'false')
     require(run(['git', 'status', '--porcelain', '--untracked-files=all']) == b'')
@@ -400,77 +472,98 @@ def source_scans(tool, private, env):
     secret_scan(tool, 'git', ROOT, private, 'history', env)
 
 
+@stage('candidate')
 def candidate(app, tools, output):
     from container_acceptance import main as container_test
     os.umask(0o077)
-    require(not output.exists())
-    # Test exact ID, not a mutable tag. No rebuild anywhere in this gate.
-    metadata = inspect_image(app)
-    source = run(['git', 'rev-parse', 'HEAD']).decode().strip()
-    require(metadata['Config']['Labels'].get('org.opencontainers.image.revision') == source)
-    container_test(app, fixed_image(app), expected_id=metadata['Id'])
+    with stage('candidate-preflight'):
+        require(not output.exists())
+        # Test exact ID, not a mutable tag. No rebuild anywhere in this gate.
+        metadata = inspect_image(app)
+        source = run(['git', 'rev-parse', 'HEAD']).decode().strip()
+        require(metadata['Config']['Labels'].get('org.opencontainers.image.revision') == source)
+    with stage('container'):
+        container_test(app, fixed_image(app), expected_id=metadata['Id'])
     with tempfile.TemporaryDirectory(prefix='private-supply-chain-') as temporary:
         private = Path(temporary)
         env = scanner_env(private)
-        for name in pins():
-            require(sha(tools / name) == (tools / (name + '.sha256')).read_text())
-        require(run([str(tools / 'gitleaks'), 'version'], cwd=private, env=env).decode().strip()
-                == pins()['gitleaks']['version'])
+        with stage('scanner-integrity'):
+            for name in pins():
+                require(sha(tools / name) == (tools / (name + '.sha256')).read_text())
+            require(run([str(tools / 'gitleaks'), 'version'], cwd=private, env=env).decode().strip()
+                    == pins()['gitleaks']['version'])
         source_scans(tools / 'gitleaks', private, env)
         image = private / 'image.tar'
-        run(['docker', 'image', 'save', '--output', str(image), metadata['Id']])
+        with stage('image-export'):
+            run(['docker', 'image', 'save', '--output', str(image), metadata['Id']])
         image_files = unpack_image(image, metadata, private)
         secret_scan(tools / 'gitleaks', 'dir', image_files, private, 'image', env)
         syft = private / 'sbom.syft.json'
         spdx = private / 'sbom.spdx.json'
-        syft_config = private / 'syft.yaml'
-        syft_config.write_text('check-for-app-update: false\nfile:\n  metadata:\n    selection: all\n'
-                               'package:\n  search-unindexed-archives: true\n'
-                               'javascript:\n  include-dev-dependencies: true\n')
-        run([str(tools / 'syft'), 'scan', 'docker-archive:' + str(image), '--scope', 'all-layers',
-             '--config', str(syft_config), '-o', 'syft-json=' + str(syft),
-             '-o', 'spdx-json=' + str(spdx)], cwd=private, env=env)
-        sbom = read_json(syft)
-        subject = {'app': app, 'source': source, 'image_id': metadata['Id'],
-                   'diff_ids': metadata['RootFS']['Layers'], 'archive_sha256': sha(image)}
-        validate_sbom(sbom, read_json(spdx), subject)
-        grype_config = private / 'grype.yaml'
-        grype_config.write_text('check-for-app-update: false\ndb:\n  validate-age: true\n  max-allowed-built-age: 120h\n')
-        vulnerabilities = private / 'vulnerabilities.json'
-        # Fetch and validate the DB first, alone; then scan the SBOM against it.
-        run([str(tools / 'grype'), 'db', 'update', '--config', str(grype_config)], cwd=private, env=env)
-        raw = run([str(tools / 'grype'), 'sbom:' + str(syft), '--config', str(grype_config),
-                   '-o', 'json'], cwd=private, env=env)
-        vulnerabilities.write_bytes(raw)
-        vulnerability_report = read_json(vulnerabilities)
+        with stage('sbom-generation'):
+            syft_config = private / 'syft.yaml'
+            syft_config.write_text('check-for-app-update: false\nfile:\n  metadata:\n    selection: all\n'
+                                   'package:\n  search-unindexed-archives: true\n'
+                                   'javascript:\n  include-dev-dependencies: true\n')
+            run([str(tools / 'syft'), 'scan', 'docker-archive:' + str(image), '--scope', 'all-layers',
+                 '--config', str(syft_config), '-o', 'syft-json=' + str(syft),
+                 '-o', 'spdx-json=' + str(spdx)], cwd=private, env=env)
+        with stage('sbom-validation'):
+            sbom = read_json(syft)
+            subject = {'app': app, 'source': source, 'image_id': metadata['Id'],
+                       'diff_ids': metadata['RootFS']['Layers'], 'archive_sha256': sha(image)}
+            validate_sbom(sbom, read_json(spdx), subject)
+        with stage('grype-db-update'):
+            grype_config = private / 'grype.yaml'
+            grype_config.write_text('check-for-app-update: false\ndb:\n  validate-age: true\n  max-allowed-built-age: 120h\n')
+            vulnerabilities = private / 'vulnerabilities.json'
+            # Fetch and validate the DB first, alone; then scan the SBOM against it.
+            run([str(tools / 'grype'), 'db', 'update', '--config', str(grype_config)], cwd=private, env=env)
+        with stage('grype-scan'):
+            raw = run([str(tools / 'grype'), 'sbom:' + str(syft), '--config', str(grype_config),
+                       '-o', 'json'], cwd=private, env=env)
+            vulnerabilities.write_bytes(raw)
+            vulnerability_report = read_json(vulnerabilities)
         enforce_policy(sbom, vulnerability_report)
         # SBOM fields can themselves contain a secret; gate retained evidence too.
-        evidence = private / 'evidence'
-        evidence.mkdir(mode=0o700)
-        shutil.copyfile(syft, evidence / syft.name)
-        shutil.copyfile(spdx, evidence / spdx.name)
-        write_json(evidence / 'subject.json', subject)
-        write_json(evidence / 'scan-summary.json', {'subject': subject, 'policy_sha256': policy_hash(),
-                   'tools': pins(), 'checks': dict.fromkeys(CHECKS, 'pass'),
-                   'vulnerability_database': grype_db(vulnerability_report),
-                   'package_count': len(sbom['artifacts']),
-                   'vulnerability_count': len(vulnerability_report['matches'])})
-        write_json(evidence / 'provenance.json', provenance(subject, evidence))
+        with stage('evidence-assembly'):
+            evidence = private / 'evidence'
+            evidence.mkdir(mode=0o700)
+            shutil.copyfile(syft, evidence / syft.name)
+            shutil.copyfile(spdx, evidence / spdx.name)
+            write_json(evidence / 'subject.json', subject)
+            write_json(evidence / 'scan-summary.json', {'subject': subject, 'policy_sha256': policy_hash(),
+                       'tools': pins(), 'checks': dict.fromkeys(CHECKS, 'pass'),
+                       'vulnerability_database': grype_db(vulnerability_report),
+                       'package_count': len(sbom['artifacts']),
+                       'vulnerability_count': len(vulnerability_report['matches'])})
+            write_json(evidence / 'provenance.json', provenance(subject, evidence))
         verify_bundle(evidence, subject)
         secret_scan(tools / 'gitleaks', 'dir', evidence, private, 'evidence', env)
-        require(inspect_image(app)['Id'] == metadata['Id'])
-        shutil.copytree(evidence, output)
+        with stage('image-verification'):
+            require(inspect_image(app)['Id'] == metadata['Id'])
+        with stage('evidence-export'):
+            shutil.copytree(evidence, output)
     print('PASS: exact tested candidate; source/history/all-layer secrets, SBOM, CVE/license policy; unsigned evidence')
 
 
-if __name__ == '__main__':
+def main(argv=None):
     try:
-        if len(sys.argv) == 5 and sys.argv[1] == 'candidate':
-            candidate(sys.argv[2], Path(sys.argv[3]), Path(sys.argv[4]))
-        elif len(sys.argv) == 4 and sys.argv[1] == 'verify':
-            verify_current(sys.argv[2], Path(sys.argv[3]))
-            print('PASS: current local image matches tested/scanned evidence')
-        else:
-            raise Closed('invalid command')
-    except Exception:
-        raise SystemExit('supply-chain gate CLOSED; missing/mismatched evidence, scanner or policy failure; raw output suppressed') from None
+        with stage('command'):
+            args = sys.argv[1:] if argv is None else argv
+            if len(args) == 4 and args[0] == 'candidate':
+                candidate(args[1], Path(args[2]), Path(args[3]))
+            elif len(args) == 3 and args[0] == 'verify':
+                verify_current(args[1], Path(args[2]))
+                print('PASS: current local image matches tested/scanned evidence')
+            else:
+                raise Closed('invalid command', code='invalid-command')
+    except Exception as error:
+        print('supply-chain gate CLOSED; ' + json.dumps(failure_diagnostic(error), sort_keys=True),
+              file=sys.stderr, flush=True)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
