@@ -18,10 +18,10 @@
 
 | 關卡 | 狀態 |
 |---|---|
-| Source SHA／PR | 本地待交接；由主流程填 review 後的實際 SHA／PR |
-| GitHub release run／candidate image ID | 未執行 |
-| HA Odoo 20 OCI（5 GiB／2 CPU） | 未執行；自動入口與輸出格式見 provenance。需 20 account、0 OOM、ready 後非預期 child restart 0、重啟 token 穩定、restore 20 撤銷 |
-| Supply chain／J1900 | 未執行 |
+| Source SHA／PR | PR #143；已執行 `575e32803c700f810add539a4ef73c9f19e9079c`。本次 OS 依賴修補後需主流程 review 新 head 並 dispatch 新 first attempt |
+| GitHub release run／candidate image ID | [46926089536](https://github.com/WOOWTECH/Woow_ha_mcp_addons/actions/runs/46926089536)：source gate 成功、candidate 失敗；image ID `sha256:206fd22e650748e16f97e44051483151091bd1b9cde0013d199ac035002bb820`，不是本次依賴修補後的映像 |
+| HA Odoo 20 OCI（5 GiB／2 CPU） | 上述 SHA 實際通過：110.88 s、peak 1312.18 MiB、OOM 0、非預期 child restart 0、正常重啟 token 穩定、restore 撤銷 20。新 source 仍需再驗；不是 HAOS 驗收 |
+| Supply chain／J1900 | 上述 run 以 `cve-policy / cve-blocked` 關閉；J1900／handoff 未執行。五包依賴修補及調查證據見 [OS 安全修補紀錄](../provenance/ha-os-security-20261202.md) |
 | Owner public-release approval | 未批准 |
 | GHCR digest／匿名 pull | 未發佈 |
 | HAOS／Supervisor／Ingress、升級與備份還原 | 未執行；主流程依實際授權與可用容量安排 |

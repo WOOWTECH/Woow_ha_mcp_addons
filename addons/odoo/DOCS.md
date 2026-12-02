@@ -47,6 +47,9 @@ MCP 端點（Bearer token）不經這項檢查，不受影響。新月份的 Cor
 
 ## 多帳號（0.5.1 起）
 
+0.5.3 候選亦包含 PAM／zlib 的 Debian 安全更新（CVE-2025-6020、CVE-2026-85091）；不需在 HA 主機手動安裝套件。
+來源與失敗診斷見 [安全修補紀錄](../../docs/provenance/ha-os-security-20261202.md)。更新後映像仍須通過完整候選關卡及 owner 核准。
+
 0.5.1 起這個 add-on 開通多帳號（多帳號首發，R1）：除了預設帳號（就是 0.4.x 的設定與權杖，升級後不變），HA 管理員可以在管理面板新增帳號；0.5.3 候選版提高為最多 19 個額外帳號，加預設共 20 個（0.5.1／0.5.2 是額外 5 個）。
 升級後只用預設帳號的安裝，權杖、兩條網址、`state.json`、工具政策與子程式都不變；仍看得到的改變列在 [CHANGELOG](CHANGELOG.md) 0.5.1 段。完整規則見
 [多帳號契約](https://github.com/WOOWTECH/Woow_ha_mcp_addons/blob/claude-delivery/docs/multi-profile/contract.md)（開通後預設帳號會變的事：第 1.4 節）與[操作指南](https://github.com/WOOWTECH/Woow_ha_mcp_addons/blob/claude-delivery/docs/operations/guide.md#多帳號產品開通後)。

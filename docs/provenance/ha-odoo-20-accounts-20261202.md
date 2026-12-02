@@ -119,3 +119,8 @@ pytest 全部使用各自任務 evidence basetemp。`packaging/validate.py` 與�
 需以新完整 SHA 在既有 release 分支開新的 `release.yaml` first attempt；讀取該次固定診斷後修正真正原因。
 完整 candidate 通過後才進入 owner 的 `public-release` 實際 approval；其後仍須 published-image readiness、upgrade comparison、
 `check-approved`、`claude-delivery` PR merge、stable／Store 流程。
+
+後續 `575e3280` 的 [run 46926089536](https://github.com/WOOWTECH/Woow_ha_mcp_addons/actions/runs/46926089536)
+已取得固定原因 `cve-policy / cve-blocked`，且該 SHA 的 20 帳號 OCI/mock 再次通過。
+已發布 0.5.2 SBOM 的同版 Grype 重掃、與失敗候選依賴比對、PAM／zlib 五包修補及已驗證 Debian snapshot
+見 [2026-12-02 OS 安全修補紀錄](ha-os-security-20261202.md)。依賴修補後仍需新的 exact candidate，沒有放寬 policy／triage／release controls。
