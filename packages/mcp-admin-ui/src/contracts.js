@@ -53,7 +53,7 @@ export function tokenHistory(bootstrap) {
   const keys = ['action', 'previous_token_masked', 'rotated_at'];
   if (!entries.every(item => item && typeof item === 'object' && !Array.isArray(item) &&
       Object.keys(item).sort().join() === keys.join() && ['rotate', 'revoke'].includes(item.action) &&
-      typeof item.rotated_at === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$/.test(item.rotated_at) &&
+      typeof item.rotated_at === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{6})?\+00:00$/.test(item.rotated_at) &&
       typeof item.previous_token_masked === 'string' &&
       (item.previous_token_masked === '' || tokenMaskPattern.test(item.previous_token_masked)))) return null;
   return entries;

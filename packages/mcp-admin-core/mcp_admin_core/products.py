@@ -389,6 +389,8 @@ ODOO_WRITE_SWITCHES = 'odoo_write_switches'
 TOKEN_HISTORY = 'token_history'
 N8N_SESSION = 'n8n_session'
 Timestamp = Annotated[str, Field(pattern=r'^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\+00:00$')]
+# PaaS persists Python UTC isoformat with up to microsecond precision.
+TokenTimestamp = Annotated[str, Field(pattern=r'^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{6})?\+00:00$')]
 
 
 class OwnerDefaults(BaseModel):
@@ -425,14 +427,15 @@ class TokenHistoryEntry(BaseModel):
     """One masked credential transition; never contains a usable token."""
     model_config = ConfigDict(extra='forbid', strict=True, frozen=True)
     action: Literal['rotate', 'revoke']
-    rotated_at: Timestamp
+    rotated_at: TokenTimestamp
     previous_token_masked: str = Field(pattern=r'^(?:[A-Za-z0-9_-]{4}\*{20}[A-Za-z0-9_-]{4})?$')
 
     @field_validator('rotated_at')
     @classmethod
-    def actual_utc_second(cls, value):
+    def actual_utc_timestamp(cls, value):
         try:
-            if datetime.fromisoformat(value).isoformat(timespec='seconds') != value:
+            precision = 'microseconds' if '.' in value else 'seconds'
+            if datetime.fromisoformat(value).isoformat(timespec=precision) != value:
                 raise ValueError('noncanonical timestamp')
         except ValueError:
             raise ValueError('invalid UTC timestamp') from None
