@@ -73,8 +73,10 @@ CURRENT_POST_SOURCE_BYTES = {
     'apps/hermes/launch.py': ('hermes', '68ebc3f2b72d59001fb9e26d7836fb47cd4c82d68676b15babe4d1f5ac9f8903'),
     # 0.4.14, 0.4.15 and 0.5.0 releases: the ARG BUILD_VERSION default changes (0.4.13 -> 0.4.14 -> 0.4.15 -> 0.5.0, n8n's own
     # version line from train B's 0.5.0); 0.4.15 also moves the Node base image 26.12.1 -> 26.13.1 (both FROM lines and the
-    # node version check; Node CVEs fixed in 26.13.1). No tool, schema or handler change.
-    'apps/n8n/Dockerfile': ('n8n', 'bad433fe70a482407e1c57201002d989836f71576b260798bbc0a8df39675dd0'),
+    # node version check; Node CVEs fixed in 26.13.1). 2026-12-02: the shared generated OS upgrade block
+    # pins all four PAM binaries and zlib to their fixed versions in the verified 20261201T194039Z snapshot;
+    # the four earlier package pins stay. No tool, schema or handler change; historical source bytes stay pinned.
+    'apps/n8n/Dockerfile': ('n8n', '26ba91e192537d162874dffccd64c948239c750149dd0231b178bfd9703dec7e'),
     # 0.4.14 and Headscale 0.4.19 releases: only dnspython 2.9.0 -> 2.9.2 in the child's lock (GHSA-vvf4-9x63-8xvv, a fixable
     # High the release scanner blocks; email-validator's dependency). No tool, schema or handler change.
     'apps/emqx/uv.lock': ('emqx', '297392a4f80abe5723b9518b1f7379ad64a1b638931e328577caf1e9f4fce16a'),

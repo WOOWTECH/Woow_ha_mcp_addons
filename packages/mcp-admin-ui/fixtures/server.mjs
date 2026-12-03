@@ -419,7 +419,7 @@ async function profileRoutes(request, response, local) {
     const label = payload.label.trim();
     if (labelInvalid(label)) return refuse(response, 422, 'profile_label_invalid');
     if (!supportsProfiles()) return refuse(response, 409, 'profile_product_unsupported');
-    const limit = profileConfig().limit ?? 5;
+    const limit = profileConfig().limit ?? (profiles.get(DEFAULT).state.product === 'odoo' ? 19 : 5);
     if (profiles.size - 1 >= limit) return refuse(response, 409, 'profile_limit_reached', {limit});
     const memory = profileConfig().memory;
     if (memory) return refuse(response, 409, 'profile_memory_insufficient', {limit: profiles.size - 1, required_memory_mib: 356, available_memory_mib: memory.available_memory_mib ?? 300});

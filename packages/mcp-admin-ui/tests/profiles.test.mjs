@@ -24,6 +24,31 @@ export function memoryStorage() {
 const row = (id, label, extra = {}) => ({id, label, port: id === DEFAULT_PROFILE ? 3000 : 18000, is_default: id === DEFAULT_PROFILE,
   disabled_reason: null, status: 'running', blocked_reason: null, ...extra});
 
+test('twenty account rows stay selectable, while the twenty-first and malformed last rows fail closed', async () => {
+  const ids = Array.from({length: 19}, (_, index) => (index + 1).toString(16).padStart(24, '0'));
+  const rows = [row(DEFAULT_PROFILE, 'Default'), ...ids.map((id, index) => row(id, `Desk ${index}`, {port: 18000 + index}))];
+  assert.deepEqual(profileRows({profiles: rows}), rows);
+  for (const bad of [
+    [...rows, row('f'.repeat(24), 'Too many')], rows.slice(1), [...rows.slice(0, -1), rows[0]],
+    ...[{id: 'bad'}, {id: ids[0]}, {is_default: true}, {port: '18018'}, {port: 65536}, {label: ''},
+      {label: 'x'.repeat(81)}, {status: '<script>'}, {required_memory_mib: -1}]
+      .map(change => [...rows.slice(0, -1), {...rows.at(-1), ...change}]),
+  ]) assert.throws(() => profileRows({profiles: bad}), UiError);
+  const hidden = profileRows({profiles: [...rows.slice(0, -1), {...rows.at(-1), label: 'desk\u202eend'}]});
+  assert.equal(hidden.at(-1).hidden, true);
+  assert.equal(hidden.at(-1).label, null);
+  const {fetcher, calls} = server({labels: Object.fromEntries(ids.map((id, index) => [id, `Desk ${index}`]))});
+  const api = new AdminApi(mount, fetcher, memoryStorage());
+  await api.bootstrap();
+  const list = await api.profileList();
+  assert.equal(list.rows.length, 20);
+  for (const id of [DEFAULT_PROFILE, ...ids]) {
+    api.select(id);
+    await api.configuration();
+    assert.equal(header(calls.at(-1)), id);
+  }
+});
+
 // The double. switched: profiles on; echo(operation, id) may lie about the profile; every request is recorded.
 function server({ switched = true, labels = { [B]: '會計' }, echo = (_operation, id) => id, dropHeader = false, answer = {} } = {}) {
   const calls = [];
@@ -378,7 +403,7 @@ test('list rows and what the menu says about them (PaaS profileStatus.test; §8.
   for (const broken of [[row(B, '會計')], [...rows, row(B, '重複')], [row(DEFAULT_PROFILE, 'Default'), row('ABC', 'x')],
     [row(DEFAULT_PROFILE, 'Default'), row(B, '')], [row(DEFAULT_PROFILE, 'Default'), row(B, 'x'.repeat(81))], [row(DEFAULT_PROFILE, 'Default'), row(B, 42)],
     [row(DEFAULT_PROFILE, 'Default'), {...row(B, '會計'), is_default: true}], [row(DEFAULT_PROFILE, 'Default'), row(B, '會計', {port: 80})],
-    [row(DEFAULT_PROFILE, 'Default'), row(B, '會計', {disabled_reason: '<b>x</b>'})], Array(7).fill(0).map((_, n) => row(n ? n.toString(16).padStart(24, '0') : DEFAULT_PROFILE, `p${n}`))]) {
+    [row(DEFAULT_PROFILE, 'Default'), row(B, '會計', {disabled_reason: '<b>x</b>'})], Array(21).fill(0).map((_, n) => row(n ? n.toString(16).padStart(24, '0') : DEFAULT_PROFILE, `p${n}`))]) {
     assert.throws(() => profileRows({profiles: broken}), /帳號清單格式不符/);
   }
   assert.equal(shortId(DEFAULT_PROFILE), DEFAULT_PROFILE);

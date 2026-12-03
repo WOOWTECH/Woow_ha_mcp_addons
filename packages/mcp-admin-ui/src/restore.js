@@ -46,7 +46,7 @@ export function recordView(answer) {
   const value = answer.record;
   if (value === null) return null;
   const invalid = () => { throw new RecordError(); };
-  // The record is at most 1 MiB (contract 3.6): a hand-made backup may hold many orphans; their rows are shown all.
+  // The record is at most 2 MiB (contract 3.6): a hand-made backup may hold many orphans; their rows are shown all.
   if (!value || typeof value !== 'object' || value.version !== 1 || !Array.isArray(value.profiles) || value.profiles.length > 8192
       || !Array.isArray(value.quarantined) || value.quarantined.length > 8192) invalid();
   if (value.restore !== null && !(value.restore && typeof value.restore === 'object' && time(value.restore.at))) invalid();

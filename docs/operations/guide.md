@@ -185,8 +185,8 @@ fallback；metadata/link-local/混合非法 answers 拒絕。合法 LAN/ULA/publ
 
 ### 帳號是什麼、誰能管
 
-- 一個 add-on 有一個預設帳號（就是今天的設定與權杖，開通後不變）和最多 5 個額外帳號。各產品的上限（暫定，HM-19c 在目標硬體量測後定案）：
-  Odoo 5、n8n 2，Hermes、EMQX、LiteLLM、Nextcloud、Headscale 各 3；OpenDesign、Odoo Manage 不開放（DQ-28）。記憶體或開檔數不夠時上限更低
+- 一個 add-on 有一個預設帳號（就是今天的設定與權杖，開通後不變）和最多 19 個額外帳號（Odoo 0.5.3 候選版）。各產品的上限（暫定，HM-19c 在目標硬體量測後定案）：
+  Odoo 19（0.5.1／0.5.2 為 5）、n8n 2，Hermes、EMQX、LiteLLM、Nextcloud、Headscale 各 3；OpenDesign、Odoo Manage 不開放（DQ-28）。記憶體或開檔數不夠時上限更低
   （下面兩點）。
 - 每個帳號有自己的後端連線與憑證、一把 MCP 權杖、一份工具政策、一個子程式。新帳號複製預設帳號當下的工具政策（之後各自獨立），後端連線是空的，
   要另外設定（DQ-02）；Headscale 例外：新帳號不複製 `headscale_api_keys` 的建立、作廢與刪除（API 金鑰是整台伺服器的管理權限），要用就到新帳號的工具權限頁自行開啟。「MCP 用戶端端點」全 add-on 一個，只在預設帳號設定（DQ-13）。
@@ -248,7 +248,7 @@ fallback；metadata/link-local/混合非法 answers 拒絕。合法 LAN/ULA/publ
 
 ### 開檔數不夠時不能新增帳號
 
-- 開通後 add-on 開機時把 soft `RLIMIT_NOFILE` 提到需要量＋25%（Odoo 約 680，不超過 hard）。讀不到、hard 不夠或提不上去時，**只服務預設帳號**：
+- 開通後 add-on 開機時把 soft `RLIMIT_NOFILE` 提到需要量＋25%（Odoo 0.5.3 候選版為 1,730；需要量 1,384，不超過 hard）。讀不到、hard 不夠或提不上去時，**只服務預設帳號**：
   8081 外框維持 64、記一行 WARNING；這時新增帳號回 409（已達上限，`limit` 是 0），什麼都不寫，已有的額外帳號也不服務。
 - 實測：HM-03a 在一台 HAOS 18.1（Supervisor 2026.11.0）的 add-on 容器裡量到 soft 1024、hard 524288，提得上去。其他主機照樣每次開機讀，不假設。
 

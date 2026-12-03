@@ -324,7 +324,7 @@ async def run_scenario(scenario, tmp_path, log_scan):
         # spawn check's test bind; the memory readings are the scenario's.
         patch.setattr(profiles, 'port_occupied', lambda port: None)
         patch.setattr(profiles, 'memory_limit_mib', lambda: setup.get('memory_limit_mib'))
-        patch.setattr(profiles, 'available_memory_mib', lambda: setup.get('available_memory_mib', 4096))
+        patch.setattr(profiles, 'available_memory_mib', lambda: setup.get('available_memory_mib', 5120))
         runtime = await stack.enter_async_context(multi_profile_runtime(product, data, **options))
         await settle(runtime, 'configured')
         if journal is not None:

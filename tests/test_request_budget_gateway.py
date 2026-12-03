@@ -466,7 +466,7 @@ async def test_a_client_leaving_while_its_refused_body_is_drained_is_no_error(tm
 async def test_the_budget_is_made_with_the_apps(tmp_path, monkeypatch):
     """PaaS round 2 P2-C (the budget made at startup, not at the first request): make_apps derives a switched-off
     add-on's budget when it is called (one account of the product); a switched-on Odoo ProfileManager derives its
-    joint request/reply budget for all six possible profiles when it is made. No environment variable is read."""
+    joint request/reply budget for all twenty possible profiles when it is made. No environment variable is read."""
     from mcp_admin_core import profile_runtime
 
     made = limits(monkeypatch, 16, 16)
@@ -474,7 +474,7 @@ async def test_the_budget_is_made_with_the_apps(tmp_path, monkeypatch):
 
     def ceiling():
         ceiling_reads.append(True)
-        return 3072, 'cgroup'
+        return 5120, 'cgroup'
 
     monkeypatch.setattr(rb(), 'memory_ceiling', ceiling)
     configure(tmp_path / 'odoo', 'odoo')
@@ -486,7 +486,7 @@ async def test_the_budget_is_made_with_the_apps(tmp_path, monkeypatch):
         manager = profile_runtime.ProfileManager(store, 'odoo', TOOLS['odoo'], lambda *a, **k: None)
         assert made == [('odoo', False)] and len(ceiling_reads) == 1
         assert manager.odoo_memory_enabled and manager.reply_memory is not None
-        assert manager.budget.limits.total == rb().odoo_switched_total_bytes(3072, 6, 'cgroup')
+        assert manager.budget.limits.total == rb().odoo_switched_total_bytes(5120, 20, 'cgroup')
         assert manager.budget.limits.small_minimum == 64 * 1024
     finally:
         store.close()
@@ -815,7 +815,7 @@ async def switched(tmp_path, monkeypatch, log_scan, total_mib, per_mib):
     # budgets. Odoo's switched-on startup now derives a joint request/reply
     # limit directly, so pin that source as well as the generic off-mode one.
     limits(monkeypatch, total_mib, per_mib)
-    monkeypatch.setattr(rb(), 'memory_ceiling', lambda: (3072, 'cgroup'))
+    monkeypatch.setattr(rb(), 'memory_ceiling', lambda: (5120, 'cgroup'))
     monkeypatch.setattr(rb(), 'odoo_switched_limits', lambda ceiling, accounts, source: rb().BudgetLimits(
         total=int(total_mib * MiB), per_profile=int(per_mib * MiB), small_minimum=64 * 1024))
     data = setup(tmp_path)
@@ -926,7 +926,7 @@ async def test_a_profile_created_through_the_profile_routes_is_charged_to_its_ow
     charged to it before a byte is read, never to the default profile or anyone else, and goes back at the end."""
     monkeypatch.setattr(profiles, 'port_occupied', lambda port: None)  # tests/owned_network.py: no bind on 18000-18099
     monkeypatch.setattr(profiles, 'memory_limit_mib', lambda: None)  # the creation's memory check: the test's memory
-    monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 4096)
+    monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 5120)
     async with switched(tmp_path, monkeypatch, log_scan, 32, 16) as (runtime, _):
         budget = runtime.manager.budget
         async with GENUINE_CLIENT(transport=httpx.ASGITransport(app=runtime.admin_app, client=INGRESS),

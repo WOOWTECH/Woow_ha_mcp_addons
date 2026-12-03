@@ -20,6 +20,8 @@ PROBE_SECONDS = 180
 # A switched-on candidate also runs the probe's multi-profile stage (container_profiles.stage: two more starts, three
 # children, a watchdog restart and a restore), after the single-profile path every candidate runs.
 MULTI_PROFILE_PROBE_SECONDS = 360
+# Odoo 0.5.3: three starts of twenty real children, exhaustive cross-profile checks, watchdog and restore.
+ODOO_TWENTY_PROBE_SECONDS = 900
 
 
 def main(app, image, expected_id=None):
@@ -39,6 +41,8 @@ def main(app, image, expected_id=None):
     network = 'none'
     created_network = None
     switched = features.enabled(app)
+    twenty = switched and app == 'odoo'
+    resources = ['--memory=5g', '--memory-swap=5g', '--cpus=2'] if twenty else []
     try:
         if app == 'headscale' or switched:
             # The Headscale child deliberately rejects loopback upstreams, and
@@ -55,11 +59,11 @@ def main(app, image, expected_id=None):
             assert (private['Id'] == created_network and private['Internal'] is True
                     and private['Driver'] == 'bridge' and not private['Containers']), 'mock network not isolated'
             network = created_network
-        subprocess.run(['docker', 'run', '--rm', '--init', '--network', network, '--read-only',
+        subprocess.run(['docker', 'run', '--rm', '--init', '--network', network, '--read-only', *resources,
             '--tmpfs', '/data:rw,nosuid,nodev,mode=0755', '--tmpfs', '/tmp:rw,nosuid,nodev,mode=1777',
             '--mount', f'type=bind,source={probe},target=/probe-package,readonly',
             '--entrypoint', '/opt/woow/.venv/bin/python', metadata['Id'], '/probe-package/container_probe.py', app], check=True,
-            timeout=MULTI_PROFILE_PROBE_SECONDS if switched else PROBE_SECONDS)
+            timeout=ODOO_TWENTY_PROBE_SECONDS if twenty else MULTI_PROFILE_PROBE_SECONDS if switched else PROBE_SECONDS)
     finally:
         if created_network:
             subprocess.run(['docker', 'network', 'rm', created_network], check=True, timeout=30)

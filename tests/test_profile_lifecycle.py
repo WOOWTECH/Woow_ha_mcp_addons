@@ -324,11 +324,11 @@ async def test_the_lifecycle_log_keeps_a_bounded_memory():
 # ---- the add-on's stop: every child at once (T-17; FM-46; §8.8 #53) ----
 
 async def test_stop_all_stops_every_child_at_once_within_haos_30_seconds(tmp_path, log_scan):
-    """Six children (the default and five additional profiles) that all ignore SIGTERM, so each Supervisor waits its
-    grace (3 s) and SIGKILLs: stopped in parallel, about one grace period in all (one after the other: 18 s or more);
+    """Twenty children (the default and nineteen additional profiles) that all ignore SIGTERM, so each Supervisor waits its
+    grace (3 s) and SIGKILLs: stopped in parallel, about one grace period in all (one after the other: 60 s or more);
     every process and process group gone; the manager's close stops them the same way. A stop that hangs fails the
     test within 15 s (HM-09 review S-3); the rig's own close after it is bounded by HA's 30 s (lifecycle_runtime)."""
-    async with manager_rig(tmp_path, extras=5) as rig:
+    async with manager_rig(tmp_path, extras=19) as rig:
         watch(log_scan, rig)
         rig.sleepers.ignore_term.update(rig.ports.values())
         await rig.manager.launch()

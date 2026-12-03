@@ -42,6 +42,7 @@ pytestmark = pytest.mark.usefixtures('log_scan')
 PRODUCT = 'odoo'
 B, C, D, E, F = ids(5)
 LABELS = {B: 'Beta Ops', C: 'Gamma Ops', D: 'Delta Ops', E: 'Epsilon Ops', F: 'Zeta Ops'}
+LABELS.update({profile_id: f'Desk {number}' for number, profile_id in enumerate(ids(19)) if profile_id not in LABELS})
 # The two contract cases whose request carries B's token where the server may read it: 8081 serves B there.
 B_SERVED = ('cross-bearer-b', 'switch-x-mcp-profile-default-on-b-url')
 STATE_UNAVAILABLE = (503, [('content-length', '29'), ('content-type', 'application/json')],
@@ -601,18 +602,18 @@ async def test_a_stale_digest_is_refused_by_the_profiles_own_app(tmp_path, log_s
         assert entry.gate.active == 0 and runtime.manager.budget.used(entry.profile_id) == 0
 
 
-async def test_resolving_a_token_among_six_profiles_is_cheap(tmp_path, log_scan, capsys):
-    """Plan 12.3 HM-08 acceptance: the cost of resolving a token among six profiles (the default and five additional
+async def test_resolving_a_token_among_twenty_profiles_is_cheap(tmp_path, log_scan, capsys):
+    """Plan 12.3 HM-08 acceptance: the cost of resolving a token among twenty profiles (the default and nineteen additional
     ones) is measured and recorded in the slice's provenance note (FM-14: HM-19c measures on the target hardware).
     Per request: one lstat of the index, one lstat of each additional profile's directory and of every profile's state
-    (its signature), one sha256 and six comparisons; a state is read again only when its signature changed. The bounds
+    (its signature), one sha256 and twenty comparisons; a state is read again only when its signature changed. The bounds
     asserted here are generous (a loaded CI runner); the measured values are printed."""
-    extras = (B, C, D, E, F)
+    extras = ids(19)
     data = setup_profiles(tmp_path, extras=extras)
     async with multi_profile_runtime(PRODUCT, data, children=profile_children(data, PRODUCT, extras)) as runtime:
         watch(log_scan, data)
         dispatcher = runtime.manager.mcp_app
-        last = runtime.token(F).encode()
+        last = runtime.token(extras[-1]).encode()
         unknown = secrets.token_urlsafe(32).encode()
 
         def measure(candidate, rounds, touch=None):
@@ -626,7 +627,7 @@ async def test_resolving_a_token_among_six_profiles_is_cheap(tmp_path, log_scan,
             return found, samples
 
         found, cached = measure(last, 2000)
-        assert [entry.profile_id for entry in found] == [F]
+        assert [entry.profile_id for entry in found] == [extras[-1]]
         found, missing = measure(unknown, 2000)
         assert found == []
         directories = [data, *(profiles.Layout(data).profile(profile_id) for profile_id in extras)]
@@ -637,10 +638,10 @@ async def test_resolving_a_token_among_six_profiles_is_cheap(tmp_path, log_scan,
             for directory in directories:
                 os.utime(directory / 'state.json', ns=(stamp[0], stamp[0]))
         found, reread = measure(last, 300, touch_all)
-        assert [entry.profile_id for entry in found] == [F]
+        assert [entry.profile_id for entry in found] == [extras[-1]]
     report = {name: (statistics.mean(samples) * 1e6, sorted(samples)[int(len(samples) * .95)] * 1e6)
               for name, samples in (('cached', cached), ('unknown', missing), ('reread_all', reread))}
     with capsys.disabled():
-        print('\nHM-08 six-profile resolution (mean, p95 microseconds):',
+        print('\nHM-08 twenty-profile resolution (mean, p95 microseconds):',
               {name: (round(mean, 1), round(p95, 1)) for name, (mean, p95) in report.items()})
     assert report['cached'][0] < 2000 and report['unknown'][0] < 2000 and report['reread_all'][0] < 20000

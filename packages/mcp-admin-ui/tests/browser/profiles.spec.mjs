@@ -27,6 +27,37 @@ function recordRequests(page) {
   return seen;
 }
 
+test('Odoo twenty-account menu selects every row, creates the twentieth and refuses the twenty-first', async ({page, request}) => {
+  const extra = Array.from({length: 18}, (_, n) => ({id: (n + 1).toString(16).padStart(8, '0') + 'a'.repeat(16),
+    label: `測試帳號 ${n + 1}`, configured: true}));
+  await reset(request, {product: 'odoo', parity: true, profiles: {extra}});
+  await open(page, '/overview');
+  await expect(menu(page).locator('option')).toHaveCount(19);
+  await page.getByRole('button', {name: '新增帳號', exact: true}).click();
+  await page.getByLabel('帳號名稱', {exact: true}).fill('第二十個帳號');
+  await confirm(page, '建立帳號');
+  await idle(page);
+  await expect(menu(page).locator('option')).toHaveCount(20);
+  const last = await menu(page).inputValue();
+  await expect(current(page)).toContainText('第二十個帳號');
+  for (const row of extra) await choose(page, row.id, row.label);
+  await choose(page, last, '第二十個帳號');
+  await choose(page, 'default', '預設帳號');
+  const before = await fixtureProfiles(request);
+  await page.getByRole('button', {name: '新增帳號', exact: true}).click();
+  await page.getByLabel('帳號名稱', {exact: true}).fill('不應建立的第二十一個');
+  const refused = page.waitForResponse(response => response.url().endsWith('/api/profiles')
+    && response.request().method() === 'POST');
+  await confirm(page, '建立帳號');
+  const response = await refused;
+  expect(response.status()).toBe(409);
+  expect((await response.json()).detail).toEqual({code: 'profile_limit_reached', limit: 19});
+  expect(await fixtureProfiles(request)).toEqual(before);
+  await expect(menu(page).locator('option')).toHaveCount(20);
+  await page.setViewportSize({width: 320, height: 860});
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
 test('menu: the default profile named on every profile-scoped request, none on profile routes; create switches; names stay text', async ({page, request}) => {
   await reset(request, {product: 'odoo', parity: true, profiles: {}});
   const seen = recordRequests(page);

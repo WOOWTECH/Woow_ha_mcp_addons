@@ -258,14 +258,16 @@ def test_the_file_budget_counts_every_listener_client_and_child():
         expected = (profiles.mcp_listener_limit(product) + 64 + 40 + 24 * limit + profile_runtime.ROLE_QUERY_FILES
                     + profile_runtime.CHILD_FILES * (limit + 1) + profile_runtime.BASE_FILES)
         assert budget(product) == (expected, -(-expected * 5 // 4))
-    assert budget('odoo')[0] < budget('odoo')[1] < 1024  # Odoo, six profiles: under a common soft limit of 1024
+    assert budget('odoo') == (1384, 1730)  # twenty profiles need the existing soft-limit raise above 1024
 
 
 @pytest.mark.parametrize('case', ['raised', 'hard too low', 'unreadable', 'refused'])
-async def test_the_file_limit_is_raised_or_the_add_on_serves_the_default_profile_only(tmp_path, log_scan, case):
+async def test_the_file_limit_is_raised_or_the_add_on_serves_the_default_profile_only(tmp_path, log_scan, monkeypatch, case):
     """Switched on, the soft RLIMIT_NOFILE is raised to the budget plus 25% (at most the hard limit) when it is lower.
     Hard limit too low for the budget, getrlimit failing or setrlimit refusing: one WARNING (the numbers, nothing
     else), no additional profile is served (B's token is then an unknown token) and 8081 keeps 64."""
+    monkeypatch.setattr(profiles, 'memory_limit_mib', lambda: 5120)
+    monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 5120)
     data = tmp_path / 'data'
     configure(data, 'odoo')
     create_profile(data, 'odoo', B, label='Beta Ops', port=18000)

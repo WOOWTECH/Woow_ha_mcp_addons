@@ -892,7 +892,7 @@ class TrainBProductsTests(unittest.TestCase):
 
     def test_the_probe_names_no_product_in_a_switched_on_branch(self):
         """The only products the probe and the stage compare APP with are the ones whose single-profile path differs on
-        purpose: Odoo (its outage stage), Odoo Manage (no write grants to persist), Headscale (its mock address and its two
+        purpose: Odoo (its outage and twenty-account stages), Odoo Manage (no write grants to persist), Headscale (its mock address and its two
         starts) and n8n (its documentation child runs without a backend; its catalogs). Hermes, EMQX, LiteLLM, Nextcloud
         and OpenDesign are in no condition, so the three products of train B get the same stage as train A's, with no
         list to extend."""
@@ -907,7 +907,7 @@ class TrainBProductsTests(unittest.TestCase):
                             found.add(value.value)
             named[name] = found
         self.assertEqual(named['container_probe.py'], {'odoo', 'odoo-manage', 'headscale', 'n8n'})
-        self.assertEqual(named['container_profiles.py'], {'n8n'})
+        self.assertEqual(named['container_profiles.py'], {'n8n', 'odoo'})
 
     def test_the_mock_listens_on_the_private_address_and_the_fixture_is_the_layouts_tree(self):
         for app in TRAIN_B:

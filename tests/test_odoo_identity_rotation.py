@@ -72,10 +72,10 @@ WARNING_PREFIX = 'multi-profile: the backend identity change of profile '
 
 @pytest.fixture(autouse=True)
 def memory_readings(monkeypatch):
-    """The memory readings are the test's (no cgroup limit, 4 GiB available): a save of an additional profile starts
+    """The memory readings are the test's (no cgroup limit, 5 GiB available): a save of an additional profile starts
     its child whatever the host has (contract 5's check is HM-09's tests)."""
     monkeypatch.setattr(profiles, 'memory_limit_mib', lambda: None)
-    monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 4096)
+    monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 5120)
 
 
 def directory(data, profile_id):

@@ -68,10 +68,10 @@ async def administrators(user):
 def no_test_bind(monkeypatch):
     """tests/owned_network.py refuses every bind on 18000-18099 (a production child's range): a new profile's port is
     allocated without the spawn check's test bind here (HM-09's tests prove that bind). The memory readings are the
-    test's, not the host's: no cgroup limit and 4 GiB available, unless a test says otherwise."""
+    test's, not the host's: no cgroup limit and 5 GiB available, unless a test says otherwise."""
     monkeypatch.setattr(profiles, 'port_occupied', lambda port: None)
     monkeypatch.setattr(profiles, 'memory_limit_mib', lambda: None)
-    monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 4096)
+    monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 5120)
 
 
 def operation_key(offset_ms=0):
@@ -531,7 +531,7 @@ async def test_a_new_profile_is_born_complete_starts_and_its_answers_carry_no_to
 async def test_a_creation_is_refused_for_its_label_its_capacity_and_its_port(tmp_path, log_scan, monkeypatch):
     """422 profile_label_invalid (DQ-16: outer whitespace stripped, 1-80 code points, no control, format, separator,
     surrogate, private-use or unassigned character); 409 profile_label_conflict (NFKC + casefold, default and
-    預設帳號 reserved); 409 profile_limit_reached with limit (Odoo: 5); 409 profile_memory_insufficient with limit,
+    預設帳號 reserved); 409 profile_limit_reached with limit (Odoo: 19); 409 profile_memory_insufficient with limit,
     required_memory_mib and available_memory_mib (and memory_limit_mib under a cgroup limit: the PaaS formula);
     409 profile_port_unavailable. A refusal changes nothing; MemAvailable unreadable creates the profile."""
     data = setup(tmp_path, extras=(B,))
@@ -561,23 +561,22 @@ async def test_a_creation_is_refused_for_its_label_its_capacity_and_its_port(tmp
         monkeypatch.undo()
         monkeypatch.setattr(profiles, 'port_occupied', lambda port: None)
         monkeypatch.setattr(profiles, 'available_memory_mib', lambda: None)  # unreadable: never assumed, created
-        for label in NEW_LABELS[:4]:
+        for label in [*NEW_LABELS[:4], *(f'Additional desk {n}' for n in range(14))]:
             assert (await panel.create(label)).status_code == 201
         assert any('MemAvailable cannot be read; the profile is created without the memory check' in record.getMessage()
                    for record in log_scan.records)
         response = await panel.create(NEW_LABELS[4])
-        assert (response.status_code, response.json()['detail']) == (409, {'code': 'profile_limit_reached', 'limit': 5})
+        assert (response.status_code, response.json()['detail']) == (409, {'code': 'profile_limit_reached', 'limit': 19})
         # A cgroup memory limit (the PaaS formula): 512 MiB runs one additional Odoo profile.
         monkeypatch.setattr(runtime.manager, 'capacity', profiles.capacity(PRODUCT, 512))
         monkeypatch.setattr(profiles, 'available_memory_mib', lambda: 900)
         before = tree_of(data)
         response = await panel.create(NEW_LABELS[4])
         assert (response.status_code, response.json()['detail']) == (409, {
-            'code': 'profile_limit_reached', 'limit': 5})
+            'code': 'profile_limit_reached', 'limit': 19})
         listed = (await panel.list())[0]['profiles']
-        await panel.delete(listed[-1]['id'])
-        await panel.delete(listed[-2]['id'])
-        await panel.delete(listed[-3]['id'])
+        for row in listed[3:]:
+            await panel.delete(row['id'])
         response = await panel.create(NEW_LABELS[4])
         assert (response.status_code, response.json()['detail']) == (409, {
             'code': 'profile_memory_insufficient', 'limit': 1, 'required_memory_mib': 256 + 4 * 100,
@@ -625,7 +624,7 @@ async def test_no_profile_is_created_while_only_the_default_profile_is_served(tm
 
 
 @pytest.mark.parametrize('limit,available,activated', [
-    (2048, 4096, False), (3072, 4096, True), (None, None, False),
+    (2048, 5120, False), (4096, 5120, False), (5120, 5120, True), (None, None, False),
 ])
 async def test_odoo_memory_plan_fails_closed_without_revoking_default_or_extra_tokens(
         tmp_path, log_scan, monkeypatch, limit, available, activated):
@@ -641,7 +640,7 @@ async def test_odoo_memory_plan_fails_closed_without_revoking_default_or_extra_t
         manager = runtime.manager
         assert manager.odoo_memory_enabled is activated
         if activated:
-            assert manager.capacity.limit == 5
+            assert manager.capacity.limit == 19
             assert manager.reply_memory is not None
             assert manager.budget.limits.small_minimum == request_budget.SMALL_REQUEST_BYTES
         else:

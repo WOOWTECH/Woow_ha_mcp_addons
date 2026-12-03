@@ -58,10 +58,10 @@ DEFAULT_PROFILE = 'default'
 DEFAULT_LABEL = 'Default'  # the default profile's row in the profile list (the panel shows 預設帳號)
 INDEX_VERSION = 1
 MAX_INDEX_BYTES = 65536
-MAX_EXTRA_PROFILES = 5
+MAX_EXTRA_PROFILES = 19
 
 # Ports (plan §5.4; contract §7, §8). The default profile's child keeps 3000 (lifecycle.CHILD_PORT); additional
-# children get the first free port of 18000-18099 (more than enough for five; tests/owned_network.py keeps the tests
+# children get the first free port of 18000-18099 (enough for nineteen; tests/owned_network.py keeps the tests
 # off the same range), never 3000, 8081 or 8099. The index rules are the PaaS ones, word for word (HM-07 review MF-1,
 # decided 2026-11-15): any port of 1024-65535 is no structural error (_index_entries); a duplicate or the default
 # child's port stops only the profiles holding it (port_conflicts, PaaS _port_collisions); a port of the add-on's own
@@ -81,7 +81,7 @@ REFUSED_LABEL_CATEGORIES = frozenset({'Cc', 'Cf', 'Zl', 'Zp', 'Cs', 'Co', 'Cn'})
 # Capacity (contract §5, DQ-07 + DQ-29 (a)): provisional values, as the PaaS launch policies have them; HM-19c measures
 # on the target hardware before the first release and a change goes through a feature PR. OpenDesign and Odoo Manage
 # get none (DQ-28: creating one answers 409 profile_product_unsupported).
-EXTRA_PROFILE_LIMITS = {'odoo': 5, 'n8n': 2, 'hermes': 3, 'emqx': 3, 'litellm': 3, 'nextcloud': 3, 'headscale': 3,
+EXTRA_PROFILE_LIMITS = {'odoo': 19, 'n8n': 2, 'hermes': 3, 'emqx': 3, 'litellm': 3, 'nextcloud': 3, 'headscale': 3,
                         'opendesign': 0, 'odoo-manage': 0}
 CHILD_MEMORY_MIB = {'odoo': 100, 'n8n': 300, 'hermes': 160, 'emqx': 160, 'litellm': 160, 'nextcloud': 160,
                     'headscale': 160, 'opendesign': None, 'odoo-manage': None}
@@ -224,7 +224,7 @@ def _entries(value) -> tuple[IndexEntry, ...]:
 
 def parse_index(raw: bytes) -> tuple[IndexEntry, ...]:
     """The entries of an index file's bytes, in creation order. Raises IndexCorrupt for anything else: not UTF-8
-    JSON (strict: no duplicate key, no NaN), other top-level keys or version, more than five entries, an id, label or
+    JSON (strict: no duplicate key, no NaN), other top-level keys or version, more than nineteen entries, an id, label or
     port the rules refuse, two labels with the same label_key or a reserved one."""
     if len(raw) > MAX_INDEX_BYTES:
         raise IndexCorrupt('profile index unavailable')

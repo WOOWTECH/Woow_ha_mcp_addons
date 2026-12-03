@@ -38,7 +38,7 @@ PARITY = [
     ('contract-example', raw({EXAMPLE: entry('會計', 18000)}), 'ok', 'ok'),
     ('empty', raw({}), 'ok', 'ok'),
     ('five', raw({k: entry(k[:1].upper() + ' prod', 18000 + i) for i, k in enumerate((A, B, C, D, E))}), 'ok', 'ok'),
-    ('six', raw({k: entry('P' + str(i), 18000 + i) for i, k in enumerate((A, B, C, D, E, F))}), 'corrupt', 'corrupt'),
+    ('six (HA 0.5.3)', raw({k: entry('P' + str(i), 18000 + i) for i, k in enumerate((A, B, C, D, E, F))}), 'corrupt', 'ok'),
     ('not-an-object', raw([[A, entry('x', 18000)]]), 'corrupt', 'corrupt'),
     ('id-uppercase', raw({A.upper(): entry('x', 18000)}), 'corrupt', 'corrupt'),
     ('id-23-hex', raw({A[:23]: entry('x', 18000)}), 'corrupt', 'corrupt'),
@@ -129,7 +129,7 @@ def test_encode_refuses_what_parse_would_refuse():
     for entries in ([IndexEntry(A, 'x', 1023)], [IndexEntry(A, 'x', True)],
                     [IndexEntry(A, 'x', 18000), IndexEntry(B, 'X', 18001)],
                     [IndexEntry('A' * 24, 'x', 18000)], [IndexEntry(A, ' x', 18000)],
-                    [IndexEntry(k, k, 18000 + i) for i, k in enumerate((A, B, C, D, E, F))]):
+                    [IndexEntry(f'{i:024x}', f'account {i}', 18000 + i) for i in range(20)]):
         with pytest.raises(IndexCorrupt):
             profiles.encode_index(entries)
 
@@ -249,13 +249,13 @@ def test_port_allocation_is_the_first_free_port_of_18000_to_18099():
 
 def test_capacity_constants_are_the_contract_values():
     # contract §5 (DQ-07 + DQ-29 (a)); provisional until HM-19c measures on the target hardware.
-    assert profiles.MAX_EXTRA_PROFILES == 5 and profiles.PROFILE_MEMORY_RESERVE_MIB == 256
-    assert profiles.EXTRA_PROFILE_LIMITS == {'odoo': 5, 'n8n': 2, 'hermes': 3, 'emqx': 3, 'litellm': 3,
+    assert profiles.MAX_EXTRA_PROFILES == 19 and profiles.PROFILE_MEMORY_RESERVE_MIB == 256
+    assert profiles.EXTRA_PROFILE_LIMITS == {'odoo': 19, 'n8n': 2, 'hermes': 3, 'emqx': 3, 'litellm': 3,
                                              'nextcloud': 3, 'headscale': 3, 'opendesign': 0, 'odoo-manage': 0}
     assert profiles.CHILD_MEMORY_MIB == {'odoo': 100, 'n8n': 300, 'hermes': 160, 'emqx': 160, 'litellm': 160,
                                          'nextcloud': 160, 'headscale': 160, 'opendesign': None, 'odoo-manage': None}
     assert {p: profiles.mcp_listener_limit(p) for p in profiles.EXTRA_PROFILE_LIMITS} == {
-        'odoo': 224, 'n8n': 128, 'hermes': 160, 'emqx': 160, 'litellm': 160, 'nextcloud': 160, 'headscale': 160,
+        'odoo': 672, 'n8n': 128, 'hermes': 160, 'emqx': 160, 'litellm': 160, 'nextcloud': 160, 'headscale': 160,
         'opendesign': 64, 'odoo-manage': 64}
     mib = 1024 * 1024
     assert profiles.DEFAULT_PROFILE_QUOTA == profiles.ProfileQuota(
@@ -293,7 +293,7 @@ def test_product_limit_disables_only_the_later_profiles_in_index_order():
 def test_memory_formula_is_the_paas_one():
     # PaaS profiles.py:170-174, :309-314: extra = min(limit, max(1, (memory - 256) // child) - 1).
     odoo = profiles.capacity('odoo', memory_limit_mib=600)  # (600 - 256) // 100 = 3 children -> 2 extra
-    assert (odoo.policy_limit, odoo.memory_extra_limit, odoo.limit) == (5, 2, 2)
+    assert (odoo.policy_limit, odoo.memory_extra_limit, odoo.limit) == (19, 2, 2)
     assert odoo.required_memory_mib(3) == 256 + 4 * 100
     assert odoo.disabled_reason(1) is None and odoo.disabled_reason(2) == 'memory_capacity'
     assert profiles.capacity('odoo', memory_limit_mib=100).memory_extra_limit == 0  # max(1, ...) - 1

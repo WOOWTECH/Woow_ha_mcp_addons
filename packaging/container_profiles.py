@@ -1,6 +1,9 @@
 """The container probe's multi-profile stage (multi-profile HM-16; plan 12.3 HM-16, 10.1; FM-101, FM-147; T-05, T-13,
 T-14, T-21, T-23).
 
+Odoo 0.5.3 delegates to container_odoo_twenty: default plus nineteen, ordinary restart and measured cgroup evidence.
+The steps below remain the default-plus-two probe for every other switched-on product.
+
 Run ONLY by packaging/container_probe.py, inside the disposable candidate container of container_acceptance, and ONLY
 for a product whose multi-profile switch is on (features.enabled: a switched-on candidate, first HM-19a's throwaway
 flag-on builder dry run). A product that is not switched on never gets here, and its probe path is the one before
@@ -89,7 +92,7 @@ from mcp_admin_core.products import ProductStore, allowed_address, profile_initi
 
 RUNTIME = (entrypoint.UID, entrypoint.GID)
 EXTRA_PROFILES = 2  # plan 12.3 HM-16: the default profile and two additional ones
-LABELS = ('Probe B', 'Probe C')  # synthetic, never printed (I7)
+LABELS = tuple(f'Probe {chr(66 + number)}' for number in range(19))  # synthetic, never printed (I7)
 MCP = 'http://127.0.0.1:8081'
 ACCEPT = {'Accept': 'application/json, text/event-stream'}
 LOCAL_SESSION = 'woow-local-'  # the gateway's own sessions (gateway.local_initialize): no child answered
@@ -164,7 +167,8 @@ def tree_snapshot(data):
     """fixture_snapshot for a switched-on product (C4-SF-5; FM-16, FM-101): the single-profile rule (a bounded, private
     synthetic fixture of regular files) widened to the multi-profile layout, and nothing more.
 
-    Every entry is a plain directory or a single-link regular file (at most 1 MiB) on /data/mcp's filesystem, the
+    Every entry is a plain directory or a single-link regular file (at most 1 MiB, except the bounded 2 MiB restore
+    record) on /data/mcp's filesystem, the
     runtime user's and private (0700, 0600), at a name the layout gives it; every child working directory is empty (a
     child that leaves a file there does not start again: products.child_spec); the whole tree is within the restore
     repair's entry and depth limits (packaging/entrypoint.py: a backup of it restores). Returns {relative path: (inode,
@@ -197,7 +201,8 @@ def tree_snapshot(data):
                 walk.append((path, depth + 1))
                 digest = None
             else:
-                assert info.st_size <= MAX_FILE_BYTES, 'oversize entry'
+                limit = restore_lock.RECORD_LIMIT if path == (profiles.RESTORE_RECORD_NAME,) else MAX_FILE_BYTES
+                assert info.st_size <= limit, 'oversize entry'
                 digest = hashlib.sha256(data.joinpath(*path).read_bytes()).hexdigest()
             found['/'.join(path)] = (info.st_ino, info.st_uid, info.st_gid, info.st_mode, info.st_size,
                                      info.st_mtime_ns, info.st_ctime_ns, digest)
@@ -660,6 +665,9 @@ async def check_refused(client, found, message, base=MCP):
 
 async def stage(probe, client):
     """The multi-profile stage (the module docstring's steps 1 to 9); prints one line of numbers, no secret."""
+    if probe.APP == 'odoo':
+        from container_odoo_twenty import stage as twenty_accounts
+        return await twenty_accounts(probe, client)
     data = Path(probe.DATA)
     message = initialize_message()
     check_marker_ended(data)

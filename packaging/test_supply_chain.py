@@ -228,6 +228,27 @@ class SupplyChainTests(unittest.TestCase):
         self.assertIn('rm -rf /var/lib/apt/lists/*', block)
         self.assertNotIn('deb.debian.org', block)
 
+    def test_os_security_pins_cover_zlib_and_all_pam_binaries(self):
+        # The verified 0.5.2 SBOM with the 2026-12-02 Grype DB blocks these five
+        # packages. Keep the PAM family together (modules Pre-Depends on the
+        # exact modules-bin version), the zlib epoch, and the four earlier fixes.
+        # This is a source regression, not proof that an image passed its gate.
+        import os_upgrades
+        inputs = json.loads((s.ROOT / 'packaging/inputs.json').read_text())
+        expected = {
+            'apt': '2.6.2', 'libapt-pkg6.0': '2.6.2',
+            'libssl3': '3.0.22-1~deb12u2', 'openssl': '3.0.22-1~deb12u2',
+            'libpam-modules': '1.5.2-6+deb12u3', 'libpam-modules-bin': '1.5.2-6+deb12u3',
+            'libpam-runtime': '1.5.2-6+deb12u3', 'libpam0g': '1.5.2-6+deb12u3',
+            'zlib1g': '1:1.2.13.dfsg-1+deb12u1',
+        }
+        self.assertEqual(inputs['os_security_upgrades']['packages'], expected)
+        block = os_upgrades.render(inputs)
+        for name, version in expected.items():
+            with self.subTest(package=name):
+                self.assertIn('%s=%s' % (name, version), block)
+                self.assertIn('test "$(dpkg-query -W -f=\'${Version}\' %s)" = "%s"' % (name, version), block)
+
     def test_grype_0120_status_descriptor_is_normalised(self):
         sbom = {'artifacts': [{'name': 'fixture', 'licenses': [{'value': 'MIT'}]}]}
         built = datetime.now(timezone.utc).isoformat()

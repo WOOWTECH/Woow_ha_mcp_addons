@@ -155,19 +155,19 @@ async def test_a_get_stream_over_its_byte_bound_ends_cleanly(tmp_path, log_scan,
 
 
 async def test_the_stream_bound_is_part_of_the_worst_case_memory_plan():
-    """ODOO_STREAM_RESERVE_MIB covers every stream the profiles can have open (default 24 + 5 additional x 8 = 64),
+    """ODOO_STREAM_RESERVE_MIB covers every stream the profiles can have open (default 24 + 19 additional x 8 = 176),
     each at STREAM_BYTES, and the plan's two formulas both count it."""
     streams = profiles.DEFAULT_PROFILE_QUOTA.get_streams + profiles.EXTRA_PROFILE_LIMITS['odoo'] * profiles.EXTRA_PROFILE_QUOTA.get_streams
-    assert streams == request_budget.ODOO_MAX_STREAMS == 64
+    assert streams == request_budget.ODOO_MAX_STREAMS == 176
     assert request_budget.ODOO_STREAM_RESERVE_MIB * 1024 * 1024 >= streams * reply_memory.STREAM_BYTES
     assert reply_memory.STREAM_BYTES == 16 * reply_memory.STREAM_EVENT_BYTES
     ticket_mib = reply_memory.TOTAL_BYTES // (1024 * 1024)
     assert ticket_mib == request_budget.ODOO_REPLY_RESERVE_MIB
     needed = request_budget.odoo_switched_memory_fits
-    base = (request_budget.HOST_RESERVE_MIB + request_budget.GATEWAY_BASELINE_MIB + 6 * 100 + request_budget.SAFETY_MARGIN_MIB
+    base = (request_budget.HOST_RESERVE_MIB + request_budget.GATEWAY_BASELINE_MIB + 20 * 100 + request_budget.SAFETY_MARGIN_MIB
             + ticket_mib + request_budget.ODOO_REPLY_WORK_MIB + request_budget.ODOO_ADMISSION_AMPLIFICATION * 16)
-    assert not needed(base + request_budget.ODOO_STREAM_RESERVE_MIB - 1, 6, 'cgroup')
-    assert needed(base + request_budget.ODOO_STREAM_RESERVE_MIB, 6, 'cgroup')
+    assert not needed(base + request_budget.ODOO_STREAM_RESERVE_MIB - 1, 20, 'cgroup')
+    assert needed(base + request_budget.ODOO_STREAM_RESERVE_MIB, 20, 'cgroup')
 
 
 @pytest.mark.usefixtures('log_scan')
