@@ -8,9 +8,15 @@ const event = {action:'rotate', rotated_at:'2026-10-29T00:00:00+00:00',
 test('history supports older HA servers and accepts only bounded masked events', () => {
   assert.deepEqual(tokenHistory({}), []);
   assert.deepEqual(tokenHistory({token_history:[event]}), [event]);
+  for (const timestamp of ['2026-10-29T00:00:00.123456+00:00', '2026-10-29T00:00:00.000000+00:00']) {
+    const fractional = {...event, rotated_at: timestamp};
+    assert.deepEqual(tokenHistory({token_history:[fractional]}), [fractional]);
+  }
   for (const value of [null, {}, [event,event,event,event,event,event],
     [{...event, previous_token_masked:'A'.repeat(43)}], [{...event, token:'A'.repeat(43)}],
-    [{...event, action:'set'}], [{...event, rotated_at:'2026-10-29T08:00:00+08:00'}]]) {
+    [{...event, action:'set'}], [{...event, rotated_at:'2026-10-29T08:00:00+08:00'}],
+    [{...event, rotated_at:'2026-10-29T00:00:00.1+00:00'}],
+    [{...event, rotated_at:'2026-10-29T00:00:00.1234567+00:00'}]]) {
     assert.equal(tokenHistory({token_history:value}), null);
   }
 });
