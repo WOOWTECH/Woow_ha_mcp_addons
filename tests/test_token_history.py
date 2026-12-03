@@ -90,6 +90,9 @@ def test_token_and_switch_updates_preserve_each_other_and_owner_restore(tmp_path
     [{'action': 'rotate', 'rotated_at': '2026-10-29T00:00:00+00:00', 'previous_token_masked': 'A' * 43}],
     [{'action': 'revoke', 'rotated_at': '2026-10-29T00:00:00+00:00', 'previous_token_masked': '', 'token': 'X' * 43}],
     [{'action': 'set', 'rotated_at': '2026-10-29T00:00:00+00:00', 'previous_token_masked': ''}],
+    # An unmapped PaaS initial-issue event is never silently dropped or relabelled
+    # by the native loader. Conversion must retain its authenticated source audit.
+    [{'action': 'auto_issue', 'rotated_at': '2026-10-29T00:00:00.123456+00:00', 'previous_token_masked': ''}],
     [{'action': 'rotate', 'rotated_at': '2026-02-30T00:00:00+00:00', 'previous_token_masked': ''}],
     [{'action': 'rotate', 'rotated_at': '2026-10-29T00:00:00+08:00', 'previous_token_masked': ''}],
     [{'action': 'rotate', 'rotated_at': '2026-10-29T00:00:00+00:00', 'previous_token_masked': ''}] * 6,
@@ -148,3 +151,42 @@ async def test_admin_bootstrap_only_exposes_masked_history(tmp_path):
                 boot = (await client.get('/api/bootstrap', headers=IDENTITY)).json()
                 assert [entry['action'] for entry in boot['token_history']] == ['revoke', 'rotate']
                 assert new not in json.dumps(boot)
+
+
+@pytest.mark.parametrize('stamp', [
+    '2026-10-29T00:00:00+00:00',
+    '2026-10-29T00:00:00.123456+00:00',
+    '2026-10-29T00:00:00.000000+00:00',
+])
+def test_imported_utc_token_history_precision_is_preserved_across_restart_and_updates(tmp_path, stamp):
+    with closing(ProductStore(tmp_path, 'odoo')) as store:
+        raw = json.loads(store.path.read_text())
+    raw['token_history'] = [{'action': 'revoke', 'rotated_at': stamp, 'previous_token_masked': ''}]
+    (tmp_path / 'state.json').write_text(json.dumps(raw))
+    before = (tmp_path / 'state.json').read_bytes()
+    with closing(ProductStore(tmp_path, 'odoo')) as store:
+        assert store.path.read_bytes() == before
+        assert store.load().token_history[0].rotated_at == stamp
+        store.update(odoo_write_switches={'enable_writes': True, 'allow_direct_writes': True,
+                                          'allow_unknown_methods': True, 'chatter_direct': True})
+    with closing(ProductStore(tmp_path, 'odoo')) as store:
+        assert store.load().token_history[0].rotated_at == stamp
+        store.change_token('X' * 43, action='rotate')
+        assert store.load().token_history[1].rotated_at == stamp
+
+
+@pytest.mark.parametrize('stamp', [
+    '2026-02-30T00:00:00.123456+00:00', '2026-10-29T00:00:00.1+00:00',
+    '2026-10-29T00:00:00.1234567+00:00', '2026-10-29T00:00:00.123456+08:00',
+    '2026-10-29T00:00:00.123456Z', '2026-10-29T00:00:00.123456',
+])
+def test_imported_malformed_or_non_utc_token_history_remains_rejected(tmp_path, stamp):
+    with closing(ProductStore(tmp_path, 'odoo')) as store:
+        raw = json.loads(store.path.read_text())
+    raw['token_history'] = [{'action': 'revoke', 'rotated_at': stamp, 'previous_token_masked': ''}]
+    path = tmp_path / 'state.json'
+    path.write_text(json.dumps(raw))
+    before = path.read_bytes()
+    with pytest.raises(ConfigError):
+        ProductStore(tmp_path, 'odoo')
+    assert path.read_bytes() == before
