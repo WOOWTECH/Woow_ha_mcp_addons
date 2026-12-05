@@ -1,3 +1,10 @@
+## 0.5.4 — candidate: preserve token-history microseconds
+
+- Package the merged PR #144 token-history compatibility fix: accept canonical UTC timestamps with one to six fractional digits from PaaS token rotation, preserve their exact text through native state validation and the management UI, and continue to accept whole-second history. Do not truncate timestamps or discard audit entries to make a restore readable.
+- Keep the existing twenty-account limit, per-profile credentials and policies, restore detection/review and token revocation/reissue protocol. This version preparation does not restore source bearer tokens, enable a migration endpoint or release an import hold. Other product versions, dependency locks and base-image pins are unchanged.
+- 0.5.3 remains immutable and does not include this compatibility fix. Source-loader tests are not proof that a published 0.5.3 image accepts microseconds; a 0.5.4 capability approval must bind the tested image manifest/config digests and full build revision to exact-image loader evidence.
+- Candidate preparation only: the GitHub-hosted source/scanner/container/J1900 gates, the owner's public-release approval, published-image checks, upgrade comparison and authorized HAOS acceptance remain required. No image has been built, published, approved for portability or restored by this version bump.
+
 ## 0.5.3 — candidate: twenty Odoo accounts
 
 - Raise Odoo to 20 total accounts (default plus 19 additional), with the existing per-account credentials, tokens, policies and child isolation. The panel accepts all 20 rows with strict validation; account 21 is refused. Other MCP products keep their quotas and versions.

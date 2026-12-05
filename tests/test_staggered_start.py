@@ -109,27 +109,64 @@ async def test_start_all_waits_for_a_check_running_now_instead_of_probing_again(
 
 async def test_a_child_that_never_answers_frees_its_place_after_30_seconds(tmp_path, log_scan, monkeypatch):
     """STAGGER_SECONDS (30 s; 0.5 s here): nobody answers, so every place is freed by the timeout: B and C at once, D
-    and E one timeout later, F one more."""
+    and E after a place is freed, F one more. Default readiness is a separate gate; neither that wait nor the test's
+    observation polling is part of an additional child's slot timeout."""
     monkeypatch.setattr(profile_runtime, 'STAGGER_SECONDS', 0.5)
     async with manager_rig(tmp_path, extras=5, answering=False) as rig:
         watch(log_scan, rig)
         rig.answer('default')
         await rig.manager.launch()
-        began = time.monotonic()
-        moments = {}
-        starting = asyncio.create_task(rig.manager.start_all())
+        await until(lambda: rig.supervisor('default').status == 'running')
+        await rig.health('default').check()
+        assert rig.health('default').availability()['ready'] is True
 
-        def note():
-            for profile_id in rig.extras:
-                if rig.supervisor(profile_id).starts and profile_id not in moments:
-                    moments[profile_id] = time.monotonic() - began
-            return len(moments) == 5
-        await until(note, timeout=10)
-        async with asyncio.timeout(10):
-            await starting
-        b, c, d, e, f = (moments[p] for p in rig.extras)
-        assert max(b, c) < 0.4 and min(d, e) - max(b, c) >= 0.45 and f - max(d, e) >= 0.45, moments
-        assert f < 5, moments
+        launched, active, released, released_at_launch, waits = [], set(), [], {}, {}
+        began = {profile_id: asyncio.Event() for profile_id in rig.extras}
+        peak = 0
+        for profile_id in rig.extras:
+            original_launch = rig.entry(profile_id).runtime.launch
+
+            async def launch(profile_id=profile_id, original_launch=original_launch):
+                nonlocal peak
+                released_at_launch[profile_id] = tuple(released)
+                launched.append(profile_id)
+                active.add(profile_id)
+                peak = max(peak, len(active))
+                began[profile_id].set()
+                await original_launch()
+
+            monkeypatch.setattr(rig.entry(profile_id).runtime, 'launch', launch)
+
+        original_wait = rig.manager._started
+
+        async def wait(entry):
+            if entry.profile_id == 'default':
+                return await original_wait(entry)
+            before = time.monotonic()
+            await original_wait(entry)
+            waits[entry.profile_id] = (time.monotonic() - before, entry.runtime.health.availability()['ready'],
+                                       entry.runtime.supervisor.status)
+            active.remove(entry.profile_id)
+            released.append(entry.profile_id)
+
+        monkeypatch.setattr(rig.manager, '_started', wait)
+        starting = asyncio.create_task(rig.manager.start_all())
+        try:
+            async with asyncio.timeout(10):
+                await asyncio.gather(*(event.wait() for event in began.values()))
+                await starting
+        finally:
+            starting.cancel()
+            await asyncio.gather(starting, return_exceptions=True)
+
+        assert launched == rig.extras and peak == 2 and not active
+        assert all(rig.supervisor(profile_id).starts == 1 for profile_id in rig.extras)
+        assert all(len(released_at_launch[profile_id]) >= max(0, index - 1)
+                   for index, profile_id in enumerate(rig.extras))
+        assert released_at_launch[rig.extras[0]] == released_at_launch[rig.extras[1]] == ()
+        assert set(waits) == set(rig.extras)
+        assert all(elapsed >= profile_runtime.STAGGER_SECONDS and not ready and status == 'running'
+                   for elapsed, ready, status in waits.values()), waits
 
 
 async def test_a_profile_that_cannot_start_never_holds_up_the_others(tmp_path, log_scan, monkeypatch):
