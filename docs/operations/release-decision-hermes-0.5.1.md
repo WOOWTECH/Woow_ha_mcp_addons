@@ -32,9 +32,11 @@ Hermes Agent v0.23.6 的 Dashboard 經 HTTPS 時，只認依請求命名的 sess
 - 分支 `release/hermes-0.5.1-20261222`（分支名的日期沿用，準備日是 2026-12-21）。PR #146 已在 2026-12-21 以 merge commit 合併成
   `claude-delivery` 的 `bcc167b`（父提交 `f326283` 與 `a9bc915`，樹和 CI 測過的 `a9bc915` 相同）。這個分支從來沒推過，所以把唯一的版號 commit
   rebase 到 `bcc167b` 上（[release](release.md)「發版步驟」前提：分支含 `claude-delivery` 的最新內容），不另做 merge commit。分支上 `claude-delivery`
-  之後有兩個 commit：
+  之後有三個 commit：
   - 版號 commit（本紀錄、版號資料、CHANGELOG、DOCS、README、未發佈清單、帳本）：**待補（推送後的 SHA）**。
   - 文件修正 commit（非作者驗收提的發版鎖、核准期限、已知限制、受影響工具數、日期；只改文件與帳本的說明文字）：**待補（推送後的 SHA）**。
+  - 驗收順序 commit（第二次非作者驗收提的：HAOS 驗收分成合併前的並存候選與合併後的商店更新、驗收主機的 Core 版本條件、
+    代按合併偏離 release.md 的註記；只改本紀錄）：**待補（推送後的 SHA）**。
 - 映像來源 `source_sha`：**待補**（凍結後的分支 head 完整 SHA）。**推完之前，不准再往分支推任何 commit（紀錄檔也不行）**：`workflow_dispatch`
   永遠跑在分支 head，`source_sha` 又必須等於它（[release](release.md)「部分失敗怎麼辦」）。都推完之後的證據 commit 只加紀錄檔。
 - 發版鎖：同一時間只有一個凍結中的升版 PR（`docs/multi-profile/unreleased-changes.md` 第 5 節第 7 點）。**草稿 #145（Odoo 0.5.4，
@@ -95,29 +97,57 @@ v0.5.0..`bcc167b`（樹與 `a9bc915` 相同）會進 Hermes 映像的路徑（`a
 | 6 | `public-release` 批准（Review deployments → `public-release` → Approve and deploy）；**candidate 完成後 3 天內**，過期就 Reject、同一個 commit 重新觸發 | **負責人本人，網頁上按** | **待補**（`approval.json`：User 165237880、時間） |
 | 7 | publish：推 `ghcr.io/woowtech/amd64-mcp-hermes:0.5.1`，匿名以不可變 digest 拉回核對 | GitHub 託管機器 | **待補**（manifest digest、image ID） |
 | 8 | 映像推上去後在 PR 重跑 `readiness` 與 `Upgrade comparison`（compare、runtime：0.5.0 → 0.5.1 同一個 `/data` 啟動、8099 回應、漏洞比對） | 主責 | **待補** |
-| 9 | HAOS 實機驗收（[ha-p9-kit](ha-p9-kit.md)；下面「HAOS 驗收計畫」） | 主責代理執行，會改狀態的步驟逐步等負責人同意 | **待補** |
+| 9 | 合併前的 HAOS 實機驗收：M1、M2'、M3（[ha-p9-kit](ha-p9-kit.md)；下面「HAOS 驗收計畫」A 段）。商店在合併前還是 0.5.0，所以 0.5.1 用分支倉庫的候選並存安裝，不是原 add-on 的更新 | 主責代理執行，會改狀態的步驟逐步等負責人同意 | **待補** |
 | 10 | 補本紀錄的證據（只加紀錄檔的 commit） | 主責 | **待補** |
-| 11 | 必要檢查（`checks`、`readiness`、`Upgrade comparison / compare`）全綠後合併（merge commit）＝上架商店 | **負責人本人**（或負責人在當則訊息明講「合併＝發布」的授權） | **待補** |
+| 11 | 必要檢查（`checks`、`readiness`、`Upgrade comparison / compare`）全綠後合併（merge commit）＝上架商店 | **負責人本人**（[release](release.md)「發版步驟」第 7 點）。負責人若在當則訊息明講「授權合併 Hermes 0.5.1（合併＝發布）」，由主責代按；這是偏離 release.md 第 7 點的一次性做法，用了就在本紀錄寫明授權的訊息與時間 | **待補** |
 | 12 | 發佈後讀回：Release `woow_mcp_hermes-v0.5.1`、GHCR label、商店 `woow_mcp_hermes/config.yaml` 0.5.1 | 主責 | **待補** |
+| 13 | 合併後的 HAOS 實機驗收：M4（原本的 0.5.0 從商店更新到 0.5.1，更新前備份，再演練還原回 0.5.0；下面「HAOS 驗收計畫」B 段）。結果另開只改文件的 PR 補進本紀錄（像 #141） | 主責代理執行，會改狀態的步驟逐步等負責人同意 | **待補** |
 
 ### HAOS 驗收計畫
 
-- 主機：**待負責人指定**。0.5.0 與 Odoo 0.5.3 用的展示機（2026-11-26：Core 2026.7.2、Supervisor 2026.11.0、HAOS 18.1）；ws97、ws5 的測試 HAOS
-  已在 2026-12-16 刪除。
+- 主機：**待負責人指定**。條件：HA Core 要是 `ha_role.py` 審過的版本（2026.7.2～2026.11.3）或已審月份的後續修補版，也就是
+  **Core 2026.11.x 以前**。`addons/hermes/config.yaml` 是 `options: {}`，`dashboard_url` 只能在管理面板設定；Core 2026.12.x 的管理面板拒絕每個請求，
+  設定不了 `dashboard_url`，驗收做不了（見「已知限制（不擋這一版）」）。0.5.0 與 Odoo 0.5.3 用的是展示機（2026-11-26：Core 2026.7.2、
+  Supervisor 2026.11.0、HAOS 18.1），目前狀態不明；ws97、ws5 的測試 HAOS 已在 2026-12-16 刪除。要借的主機在借之前唯讀查 Core 版本，寫進結果。
+  沒有符合條件的主機時由負責人二選一：
+  1. 先開 Core 2026.12 補審 PR（`ha_role.py`、`docs/ha-role-core-contract.md`），合併後本分支 rebase 帶上、重做非作者驗收，再在 Core 2026.12
+     的主機驗收（0.5.1 的範圍會多這項，版號資料不變）。
+  2. 接受缺口：這版不做 HAOS 實機矩陣，只憑 CI 的容器驗收與 PaaS 正式站的結果合併；本紀錄寫明沒有實機驗收。
 - 後端：要有一個拋棄式的 **Hermes Agent v0.23.6 Dashboard 經 HTTPS**（根目錄；有餘力再加代理子路徑），以及同一台 HA 上的 Hermes Agent add-on
   0.1.18（v0.23.6）用 `http://` 直連；只用測試帳號，不接會員的服務。同一台 HA 用 `http://` 直連時新舊版都正常，驗不出修補，所以一定要有 HTTPS 那組。
-- 驗收矩陣（每格都跑 `hermes_session` 列出與 `hermes_cron` 列出）：
+- 為什麼分兩段：商店的 `woow_mcp_hermes/config.yaml` 在升版 PR 合併之前一直是 0.5.0（合併＝上架，`AGENTS.md` 第 2 點），合併前任何已安裝的
+  0.5.0 都更新不到 0.5.1。做法照 Odoo 0.5.3（[release-decision-odoo-0.5.3](release-decision-odoo-0.5.3.md)「真實 HAOS：獨立候選的13人驗收」）：
+  合併前用分支倉庫裝一個並存的候選；照 EMQX 0.5.1（[release-decision-emqx-0.5.1](release-decision-emqx-0.5.1.md) 第 9 項）與
+  [Odoo 0.5.1 上架後從 Store 升級再驗](ha-test-odoo-0.5.1-store.md)：原本的 add-on 從商店更新，合併後另做。
+- 每格都跑 `hermes_session` 列出與 `hermes_cron` 列出。
+
+  **A 段：合併前**（第 7 步 publish 已把 `ghcr.io/woowtech/amd64-mcp-hermes:0.5.1` 推上 GHCR 之後；第 9 步）
+
+  候選的商店網址是分支倉庫 `https://github.com/WOOWTECH/Woow_ha_mcp_addons#release/hermes-0.5.1-20261222`（`ha store add`，
+  [逐步指令](n8n-pilot-commands.md) H1 的同一套指令換網址）。Supervisor 用網址轉小寫後的 sha1 前 8 碼當 repository slug（[guide](guide.md)），
+  這個網址是 `8116fcb4`，候選是 `8116fcb4_woow_mcp_hermes`，跟商店的那一份 slug 不同、`/data` 分開，不會碰到原本的安裝。候選是新裝，
+  token 與兩條網址在它自己的面板重新設定。
 
   | # | 狀態 | 預期 |
   |---|---|---|
-  | M0 | 更新前先做 add-on 備份 | 備份存在 |
-  | M1 | 0.5.0 ＋ HTTPS v0.23.6 Dashboard | 401（重現問題） |
-  | M2 | 從商店按「更新」到 0.5.1，同一組 HTTPS 設定 | sessions、cron 都 200 有資料；token、兩條網址、政策不變 |
-  | M3 | 0.5.1 ＋ Agent add-on 0.1.18 用 `http://` 直連 | 200（回歸） |
-  | M4 | 用 M0 的備份還原回 0.5.0 一次，再更新回 0.5.1 | 還原後回到 0.5.0 的行為，再更新後回到 M2 |
+  | M1 | 既有的 0.5.0（商店安裝；主機上沒有就先從商店裝 0.5.0）＋ HTTPS v0.23.6 Dashboard | 401（重現問題） |
+  | M2' | 並存的 0.5.1 候選（分支倉庫）＋ 同一個 HTTPS v0.23.6 Dashboard | sessions、cron 都 200 有資料；執行中的映像編號等於發佈值 |
+  | M3 | 同一個候選改成 `http://` 直連 Agent add-on 0.1.18 | 200（回歸） |
 
-- 另外記錄：故意填 `http://`、但 Hermes 看到 HTTPS 時的錯誤訊息；Dashboard 登入次數不超過限流（每來源每分鐘 10 次）；add-on log 沒有 cookie
-  或密碼；驗收主機的 Core 版本（2026.12.x 時面板會拒絕，見「已知限制（不擋這一版）」）。
+  M3 之後停止並移除候選，再移除它的商店網址（`ha store delete 8116fcb4`），清理寫進結果。分支在合併前不能刪（候選從它安裝）。
+  可選：照火車 B 做一次商店升級乾跑（[release-decision-hermes-0.5.0](release-decision-hermes-0.5.0.md) 第 6 項：這次是 0.5.0 → 候選映像，
+  兩個 phase 都撐過 60 秒、不退出、不重啟）。
+
+  **B 段：合併後**（第 12 步讀回商店已是 0.5.1 之後；第 13 步）
+
+  | # | 狀態 | 預期 |
+  |---|---|---|
+  | M4 | M1 那個原本的 0.5.0：先做 add-on 備份，再從商店按「更新」到 0.5.1，同一組 HTTPS 設定；之後用剛才的備份還原回 0.5.0 一次，再更新回 0.5.1 | 備份存在；更新後 sessions、cron 都 200 有資料，token、兩條網址、政策不變；還原後回到 0.5.0 的行為（401），再更新後又是 200 |
+
+  B 段在上架之後才做。失敗時商店不能退版，修正是發 0.5.2；已更新的使用者用更新前的備份回到 0.5.0。
+
+- 另外記錄：故意填 `http://`、但 Hermes 看到 HTTPS 時的錯誤訊息；Dashboard 登入次數不超過限流（每來源每分鐘 10 次，候選與原本的 add-on
+  接同一個 Dashboard 時共用）；add-on log 沒有 cookie 或密碼；驗收主機的 Core 版本。
 - 結果：**待補**（Core／Supervisor 版本、image ID、每項 PASS／FAIL、清理）。
 
 ## 已發佈映像與證據
@@ -138,8 +168,9 @@ v0.5.0..`bcc167b`（樹與 `a9bc915` 相同）會進 Hermes 映像的路徑（`a
    釘版，換新 head 重來；推送前失敗不燒版號，也不准放寬政策。
 3. **公開範圍**：repo 是 public。分支推上去就公開（修補內容本來就在 #146）；candidate 的 `image.tar` artifact 在負責人批准**之前**就能被任何登入
    GitHub 的人下載（留 3 天）。推 GHCR 只在批准之後。
-4. **HA Core**：管理員驗證只審到 2026.11.3（加已審查月份的後續修補版）。驗收主機的 Core 若是 2026.12.x，面板會拒絕每個請求，要先另開 PR 補審
-   （`ha_role.py`、`docs/ha-role-core-contract.md`）；MCP 端點不受影響。
+4. **HA Core**：管理員驗證只審到 2026.11.3（加已審查月份的後續修補版）。驗收主機的 Core 若是 2026.12.x，面板會拒絕每個請求、設定不了
+   `dashboard_url`，驗收做不了；沒有 Core 2026.11.x 以前的主機時，照「HAOS 驗收計畫」的主機一項由負責人選先補審（`ha_role.py`、
+   `docs/ha-role-core-contract.md`）或接受缺口。MCP 端點不受影響。
 5. **Release train**：清冊 `woow-versions.yaml` 的 `mcp-hermes` 目標仍是 `6b8abf82…`（10-24），#146 的 wvt 檢查已警告
    `ff8d022e5cea 不是清冊目標或任何已知版本`；現在沒有 hard rule，只是警告。清冊改目標（`ff8d022e…`＝woow-mcp-server `f8ef747a`）是
    Gitea woow-release-train 的 PR，人工合併。
@@ -168,4 +199,8 @@ v0.5.0..`bcc167b`（樹與 `a9bc915` 相同）會進 Hermes 映像的路徑（`a
 - Hermes 與契約一組（`test_hermes_*`、`test_token_history*`、`test_output_schemas`、`test_tool_inventory*`、兩個 contract freeze、`test_product_boundary`、
   `test_six_egress`、`test_resolver_regressions`、`test_raw_backend_errors`、`test_stream_error_redaction`）：exit 0，506 過。
 - 跟版號綁定的升級一組（`test_upgrade_zero_rewrite`、`test_upgrade_hooks`、`test_unconfigured_connect`、`test_real_products`、`test_single_profile_golden`）：exit 0，163 過。
+- 驗收順序 commit（只改本紀錄）之後在 clone 重跑：`validate.py` PASS（exit 0）；`ledger_precheck.py` exit 0、`ok: true`；packaging 的
+  `test_validate`、`test_release`、`test_release_gate`、`test_environment_gate`、`test_context_closure`、`test_delivery_receipt` 各 exit 0；
+  `test_ledger_precheck`、`test_output_schemas`、`test_upgrade_zero_rewrite`、`test_admin_operations` exit 0，276 過；讀文件的一組
+  （`test_child_port_param` 等 9 檔）539 過、1 個失敗（`test_profile_store` 的 add-on 使用者 uid 那項要 root，exit 1，跟本次改動無關）。
 - 沒有在本機跑：完整 `packaging/unit.sh`（面板建置、瀏覽器、要 root 的測試）、Grype、HAOS 實機。
