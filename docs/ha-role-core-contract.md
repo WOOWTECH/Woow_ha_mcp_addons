@@ -12,7 +12,11 @@ added.
   blob; Supervisor 2026.10.1 ships blob `002174e5`, reviewed 2026-10-08: the `auth_required`/`auth_ok` frames are unchanged and
   its new message filtering does not touch the add-on's `config/auth/list` request; Supervisor 2026.10.2, 2026.10.3 and
   2026.10.4 ship blob `cab849dc`, reviewed 2026-10-27: its only hunk starts the two proxy loops with
-  `sys_create_background_task` instead of `sys_create_task`, the frames and the filter are unchanged) terminates the add-on handshake:
+  `sys_create_background_task` instead of `sys_create_task`, the frames and the filter are unchanged; Supervisor 2026.11.1,
+  2026.12.0 and 2026.12.2 ship blob `0c8dad99` and 2026.12.1, 2026.12.3 and 2026.12.4 (the stable channel's on
+  2026-12-22) ship blob `993deb2b`, reviewed 2026-12-22, see the 2026.12 review below: a request over an app's Unix socket is
+  identified by the socket, an app can opt out of the proxy, and the token path over TCP, the frames and the filter are
+  unchanged) terminates the add-on handshake:
   it sends `{"type": "auth_required", "ha_version": <version>}` and `{"type": "auth_ok", "ha_version": <version>}`,
   where the version is the Core version Supervisor has recorded (`sys_homeassistant.version`), and checks the add-on's
   `SUPERVISOR_TOKEN` itself. The verifier requires exactly these keys, a listed version (or a later patch release of a
@@ -23,37 +27,39 @@ added.
   `{id, type: "result", success, result}`, and the admin group id `system-admin`. The verifier allows only an active,
   non-system user who is the owner or in `system-admin`.
 
-## Review of 2026.7.2–2026.9.4, 2026.10.0 (0.1.6), 2026.10.1 (0.1.9), 2026.10.2–2026.10.4 (0.4.2), 2026.11.0–2026.11.1 (Headscale 0.4.14), 2026.11.2 (Odoo, n8n, Hermes, EMQX, LiteLLM and Nextcloud 0.4.14; Headscale 0.4.19), and 2026.11.3 (maintenance release of 2026-11-25: Odoo 0.5.2, EMQX, LiteLLM and Nextcloud 0.5.1, n8n and Hermes 0.4.15, Headscale 0.4.20)
+## Review of 2026.7.2–2026.9.4, 2026.10.0 (0.1.6), 2026.10.1 (0.1.9), 2026.10.2–2026.10.4 (0.4.2), 2026.11.0–2026.11.1 (Headscale 0.4.14), 2026.11.2 (Odoo, n8n, Hermes, EMQX, LiteLLM and Nextcloud 0.4.14; Headscale 0.4.19), 2026.11.3 (maintenance release of 2026-11-25: Odoo 0.5.2, EMQX, LiteLLM and Nextcloud 0.5.1, n8n and Hermes 0.4.15, Headscale 0.4.20), and 2026.12.0–2026.12.3 (a new month, reviewed 2026-12-22 for the next add-on release; Hermes 0.5.1 is planned first)
 
 Git blob SHAs (first 8 characters) of the Core files that produce or can change that contract, from the GitHub tree of
 each tag; `=` means unchanged from the previous tag. The `10.1` column is the 2026.10.1 tag (commit `abe1fdd7`). The `10.0` column is the 2026.10.0 tag (commit `6a811d33`), whose files
 are byte-identical to 2026.10.0b4, where the line-by-line review was done. The `10.2`, `10.3` and `10.4` columns are the
 2026.10.2 (commit `8d7fd8b6`), 2026.10.3 (commit `1f214b84`) and 2026.10.4 (commit `357cae5c`) tags. The `11.2` column is
-the 2026.11.2 tag (commit `ff5d56b8`). The `11.3` column is the 2026.11.3 tag (commit `92da9f15`).
+the 2026.11.2 tag (commit `ff5d56b8`). The `11.3` column is the 2026.11.3 tag (commit `92da9f15`). The `12.0`, `12.1`, `12.2` and `12.3`
+columns are the 2026.12.0 (commit `75741423`), 2026.12.1 (commit `75c9cebd`), 2026.12.2 (commit `9bb855bb`) and 2026.12.3
+(commit `88cf139e`) tags.
 
-| file (`homeassistant/`) | 7.2 | 7.3 | 7.4 | 8.0 | 8.1 | 8.2 | 8.3 | 9.0 | 9.1 | 9.2 | 9.3 | 9.4 | 10.0 | 10.1 | 10.2 | 10.3 | 10.4 | 11.0 | 11.1 | 11.2 | 11.3 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `components/websocket_api/auth.py` | f4660664 | = | = | = | = | = | = | = | = | = | = | = | a4b73688 | = | = | = | = | 244484bf | = | = | = |
-| `components/websocket_api/messages.py` | 13f856e6 | = | = | a6d3b54f | = | = | = | = | = | = | = | = | f1f543e2 | = | = | = | = | = | = | = | = |
-| `components/websocket_api/decorators.py` | 37ac60ba | = | = | = | = | = | = | = | = | = | = | = | d5df7f88 | = | = | = | = | = | = | = | = |
-| `components/websocket_api/connection.py` | 19d4782a | = | = | = | = | = | = | d4f824d2 | = | = | = | = | cd6e0426 | = | = | = | = | e031b7c4 | = | = | = |
-| `components/websocket_api/http.py` | 9cfca068 | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | da44d879 | = | = | = |
-| `components/websocket_api/commands.py` | 5bc65849 | = | = | fe87a4e9 | = | = | = | = | = | = | = | = | d769c753 | = | = | = | = | 03297e08 | = | = | = |
-| `components/websocket_api/__init__.py` | 3a526e32 | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | a00ab2af | = | = | = |
-| `components/websocket_api/const.py` | f1eb480d | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = |
-| `components/config/auth.py` | 2479fe65 | = | = | = | = | = | = | = | = | = | = | = | 75b0c88b | = | = | = | = | = | = | = | = |
-| `components/config/__init__.py` | ef7a1147 | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | 784ba83b | = | = | = |
-| `auth/__init__.py` | 34a8bffa | = | = | 88a8b1d5 | = | = | = | = | = | = | = | = | a5850978 | = | 0314c4b7 | = | = | 851a64b7 | = | = | = |
-| `auth/auth_store.py` | 13ecdfc6 | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = |
-| `auth/const.py` | 05b9e6d7 | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = |
-| `auth/models.py` | 5646d23d | = | = | a41b03d1 | = | = | = | = | = | = | = | = | 7342e9d4 | = | = | = | = | = | = | = | = |
-| `auth/permissions/__init__.py` | b5254236 | = | = | = | = | = | = | = | = | = | = | = | aeab7ff8 | = | = | = | = | = | = | = | = |
-| `components/hassio/__init__.py` | b38caf53 | = | = | 3a3cd368 | = | 373c0b0c | = | 59c14de4 | = | = | = | = | 67abae35 | = | = | = | = | a35b70ef | = | = | = |
-| `components/http/auth.py` | e2c68719 | = | = | = | = | = | = | = | = | = | = | = | 702eb7c8 | = | = | = | = | 6188a2be | = | = | = |
-| `components/http/auth_util.py` | 4eed1443 | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = |
-| `helpers/json.py` | 1789bda1 | = | = | = | = | = | = | 3ea52348 | = | = | = | = | f6a778dd | = | = | = | = | c0b24680 | = | = | = |
-| `util/json.py` | 1f8e6a0e | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = |
-| `components/onboarding/views.py` | a4cd0198 | = | = | = | = | = | = | 2801f426 | = | = | d3144de5 | = | 2835631c | = | = | = | = | 21eb4a5f | = | = | = |
+| file (`homeassistant/`) | 7.2 | 7.3 | 7.4 | 8.0 | 8.1 | 8.2 | 8.3 | 9.0 | 9.1 | 9.2 | 9.3 | 9.4 | 10.0 | 10.1 | 10.2 | 10.3 | 10.4 | 11.0 | 11.1 | 11.2 | 11.3 | 12.0 | 12.1 | 12.2 | 12.3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `components/websocket_api/auth.py` | f4660664 | = | = | = | = | = | = | = | = | = | = | = | a4b73688 | = | = | = | = | 244484bf | = | = | = | 9a272271 | = | = | = |
+| `components/websocket_api/messages.py` | 13f856e6 | = | = | a6d3b54f | = | = | = | = | = | = | = | = | f1f543e2 | = | = | = | = | = | = | = | = | = | = | = | = |
+| `components/websocket_api/decorators.py` | 37ac60ba | = | = | = | = | = | = | = | = | = | = | = | d5df7f88 | = | = | = | = | = | = | = | = | = | = | = | = |
+| `components/websocket_api/connection.py` | 19d4782a | = | = | = | = | = | = | d4f824d2 | = | = | = | = | cd6e0426 | = | = | = | = | e031b7c4 | = | = | = | = | = | = | = |
+| `components/websocket_api/http.py` | 9cfca068 | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | da44d879 | = | = | = | be294784 | = | = | = |
+| `components/websocket_api/commands.py` | 5bc65849 | = | = | fe87a4e9 | = | = | = | = | = | = | = | = | d769c753 | = | = | = | = | 03297e08 | = | = | = | a5e904ab | = | = | = |
+| `components/websocket_api/__init__.py` | 3a526e32 | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | a00ab2af | = | = | = | = | = | = | = |
+| `components/websocket_api/const.py` | f1eb480d | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = |
+| `components/config/auth.py` | 2479fe65 | = | = | = | = | = | = | = | = | = | = | = | 75b0c88b | = | = | = | = | = | = | = | = | fe5fac40 | = | = | = |
+| `components/config/__init__.py` | ef7a1147 | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | 784ba83b | = | = | = | = | = | = | = |
+| `auth/__init__.py` | 34a8bffa | = | = | 88a8b1d5 | = | = | = | = | = | = | = | = | a5850978 | = | 0314c4b7 | = | = | 851a64b7 | = | = | = | 742d0e30 | = | = | = |
+| `auth/auth_store.py` | 13ecdfc6 | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | 36c15622 | = | = | = |
+| `auth/const.py` | 05b9e6d7 | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = |
+| `auth/models.py` | 5646d23d | = | = | a41b03d1 | = | = | = | = | = | = | = | = | 7342e9d4 | = | = | = | = | = | = | = | = | = | = | = | = |
+| `auth/permissions/__init__.py` | b5254236 | = | = | = | = | = | = | = | = | = | = | = | aeab7ff8 | = | = | = | = | = | = | = | = | = | = | = | = |
+| `components/hassio/__init__.py` | b38caf53 | = | = | 3a3cd368 | = | 373c0b0c | = | 59c14de4 | = | = | = | = | 67abae35 | = | = | = | = | a35b70ef | = | = | = | d5b21e01 | = | = | = |
+| `components/http/auth.py` | e2c68719 | = | = | = | = | = | = | = | = | = | = | = | 702eb7c8 | = | = | = | = | 6188a2be | = | = | = | a75c9a8d | = | = | = |
+| `components/http/auth_util.py` | 4eed1443 | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = |
+| `helpers/json.py` | 1789bda1 | = | = | = | = | = | = | 3ea52348 | = | = | = | = | f6a778dd | = | = | = | = | c0b24680 | = | = | = | = | 4b615ef0 | = | = |
+| `util/json.py` | 1f8e6a0e | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | = | 880f5a26 | = | = | = |
+| `components/onboarding/views.py` | a4cd0198 | = | = | = | = | = | = | 2801f426 | = | = | d3144de5 | = | 2835631c | = | = | = | = | 21eb4a5f | = | = | = | cc27dceb | = | = | = |
 
 2026.11 review (2026-11-11): the exact GitHub tag commits are Core `74cf5a49c63ed8d4d87717844bf14f79c28c9cea` (11.0) and `d8a0dc698c8946b44e455d904000db563cfbf1ba` (11.1), compared to reviewed 10.4 `357cae5c598dfcd7a0ea7dc5b1facccd4ec6037b`. Every one of the 25 consumed and adjacent files is byte-identical between 11.0 and 11.1. Fourteen changed between 10.4 and 11.0; all their hunks were read. Full blob SHAs and tag commits are in [the comparison record](provenance/headscale-ha-core-2026-11-blobs.json).
 
@@ -75,6 +81,19 @@ the 2026.11.2 tag (commit `ff5d56b8`). The `11.3` column is the 2026.11.3 tag (c
 - `core_config.py` (+3 −2, read in full): `Config._async_update` now sets the time zone first, so an invalid one raises before any other field changes. The auth provider and multi-factor configuration of the same file (`auth_manager_from_config`) lies outside the hunks. `const.py` only changes `PATCH_VERSION` from 2 to 3.
 - Supervisor: the stable channel (`version.home-assistant.io/stable.json`, 2026-11-25) is still Supervisor 2026.11.0. Its `supervisor/api/proxy.py` was downloaded again at the 2026.11.0 and 2026.10.5 tags and has blob `cab849dc` at both, so the `auth_required`/`auth_ok` frames and the proxy filter keep the reviewed shape.
 - Images that accept 2026.11.3, together with the later-patch rule below: the maintenance release of 2026-11-25, that is Odoo 0.5.2, EMQX, LiteLLM and Nextcloud 0.5.1, n8n and Hermes 0.4.15, Headscale 0.4.20 (and OpenDesign's source 0.4.15). Every earlier image (Odoo 0.5.1 and before, EMQX, LiteLLM and Nextcloud 0.5.0 and before, n8n and Hermes 0.4.14 and before, Headscale 0.4.19 and before) denies 2026.11.3.
+
+2026.12 review (2026-12-22, a new month, so the full review of "Adding a release" steps 1 to 4): the stable releases that exist on 2026-12-22 are 2026.12.0, 2026.12.1, 2026.12.2 and 2026.12.3 (GitHub releases and tags; 2026.12.0b0–b7 are pre-releases and stay refused). Their exact GitHub tag commits are Core `7574142344f54a1d052918c7ecb7c5172f2a7dcb` (12.0, released 2026-12-02), `75c9cebdc3bfc891520c653592443fd8d13ca88c` (12.1, 2026-12-07), `9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd` (12.2, 2026-12-10) and `88cf139e2cae5a6b00e7c4ee747b0cf28178b572` (12.3, 2026-12-19; Core's stable channel default on 2026-12-22), compared to reviewed 11.3 `92da9f154079459b9e547126f9bd9fce726de16a`. 12.0 is 3649 commits ahead of 11.3 and none behind; 12.1, 12.2 and 12.3 are 59, 34 and 137 commits ahead of the previous tag. Each of the 25 consumed and adjacent files (and `components/hassio/websocket_api.py`, cited below) was downloaded at all five tags and its git blob recomputed (130 files, 0 mismatches against the GitHub git tree listings; the 11.3 blobs equal [the 2026.11.3 record](provenance/ha-core-2026-11-3-blobs.json)). Fourteen of the 25 changed between 11.3 and 12.0 and every hunk was read; 12.1 changes one more (`helpers/json.py`); 12.2 and 12.3 change none. The consumed contract is unchanged. Full blob SHAs, tag commits and the tag comparisons are in the records for [2026.12.0](provenance/ha-core-2026-12-0-blobs.json), [2026.12.1](provenance/ha-core-2026-12-1-blobs.json), [2026.12.2](provenance/ha-core-2026-12-2-blobs.json) and [2026.12.3](provenance/ha-core-2026-12-3-blobs.json) (each against the tag before it, with the Supervisor blobs of 2026.11.0 to 2026.12.4).
+
+- Unchanged in all four tags: `websocket_api/decorators.py` (`require_admin`), `messages.py` (`result_message`), `connection.py`, `const.py`, `websocket_api/__init__.py`, `config/__init__.py`, `auth/models.py` (`User.is_admin`: the owner, or active and in `system-admin`), `auth/permissions/__init__.py`, `auth/const.py` (`GROUP_ID_ADMIN = "system-admin"`) and `http/auth_util.py`.
+- `config/auth.py` (+5 −1): only `websocket_update` (`config/auth/update`) changed: a `ValueError` from `async_update_user` is now answered with an `invalid_format` error instead of escaping. `websocket_list` (`config/auth/list`, `@require_admin`, `async_get_users`, `result_message`) and `_user_info` (`id`, `is_owner`, `is_active`, `local_only`, `system_generated`, `group_ids`, …) are byte-for-byte the same.
+- `auth/__init__.py` (+13), `auth/auth_store.py` (+44 −1), `websocket_api/auth.py` (+3) and `http/auth.py` (+1): a new long-lived access token usage log. After a token has been validated, `AuthManager.async_log_access_token_usage` returns at once unless the token is a long-lived access token, and then records `last_used_at`/`last_used_ip` and schedules a store save (at most once a minute, flushed on stop). The call sits after the existing checks (in `websocket_api/auth.py` between the refresh-token check and `ActiveConnection`, in `http/auth.py` after `async_user_not_allowed_do_auth`); it adds no frame, refuses nothing and does not touch users, groups, `async_get_users` or `User.is_admin`. Supervisor reaches Core as its system user (over the Unix socket, `async_authenticate_supervisor_unix_socket`, unchanged), not with a long-lived token, so for the add-on's query the call returns at once.
+- `websocket_api/http.py` (+13 −1): a `ConnectionResetError` while writing is logged as a disconnect, and while Core is stopping the close waits at most 0.25 s. `websocket_api/commands.py` (+68 −22): a new `subscribe_bootstrap_progress` command, service-call error logs name the target, validation errors name their path; no admin decorator or result envelope changed. `util/json.py`: the load sentinel becomes a typed sentinel. `onboarding/views.py`: an import moved; owner creation is unchanged. In 12.1, `helpers/json.py` changed only `find_paths_unserializable_data` (the diagnostic that names unserializable paths) to stop at circular references; `json_bytes`, which encodes the result message, is untouched.
+- `hassio/__init__.py` (+35 −32), `hassio/const.py`, `hassio/auth.py`, `http/__init__.py`, `http/const.py`: Core can now reach Supervisor over a Unix socket (`SUPERVISOR_SOCKET`) instead of TCP with `SUPERVISOR_TOKEN`, the Core log reader streams through `aiohasupervisor`, Ingress requests to apps carry `X-Forwarded-Prefix` next to `X-Ingress-Path` (deprecated, to be removed in Core 2027.12; this add-on reads `X-Ingress-Path` only and ignores the other), and HTTP gains an option to require the peer certificate on remote access. The Supervisor system user is still created by `async_create_system_user` in `system-admin` and kept under `DATA_SUPERVISOR_USER`. `hassio/auth.py`'s `/api/hassio_auth` (Supervisor validating an add-on user's name and password) now returns the user's group ids, refusing an inactive user; the add-on does not call it.
+- `hassio/websocket_api.py` (cited in "What stands behind the rule"): the generic `supervisor/api` command now has `@require_admin` (lines 111-123 in 2026.12.0 and 2026.12.3) and `WS_NO_ADMIN_ENDPOINTS` is gone, so a non-administrator can no longer reach `/ingress/session` or `/addons/<slug>/info` through it; `_async_check_ingress_access` (lines 158-166, called at 182 and 214) is unchanged. A tightening.
+- Outside the 25 files: the 11.3...12.0 tree comparison changes 8481 files, 47 of them under `auth/`, `components/auth/`, `components/websocket_api/`, `components/http/`, `components/hassio/`, `components/config/`, `components/onboarding/` and `components/person/`. Besides the files above those were read too: `auth/jwt_wrapper.py` (an HS256 key-check cache), `auth/mfa_modules/notify.py` (an assert removed), `auth/providers/trusted_networks.py` (typing), `components/auth/login_flow.py` (`/.well-known/oauth-protected-resource/<path>` answers for paths that require auth), `person/__init__.py` (a `@callback`), `hassio/ingress.py` and `hassio/http.py` (the new Supervisor connection and the forwarded-prefix header), `hassio/handler.py` (the connection object), `http/server.py`, `http/config.py` and `http/websocket_api.py` (the peer certificate option), `websocket_api/automation.py` (capability filters) and `config/core.py`, `config/view.py`, `config/const.py`; none is on the `config/auth/list` path or in the Supervisor handshake. 12.0...12.1 (138 files), 12.1...12.2 (52) and 12.2...12.3 (298) change no file under those paths except `hassio/update.py` in 12.3 (a failed update no longer leaves the entity "updating").
+- Supervisor: the stable channel (`version.home-assistant.io/stable.json`, 2026-12-22) is Supervisor 2026.12.4 (tag `d86616857913bb082ab9026feae2649bd537757b`). Its `supervisor/api/proxy.py` (blob `993deb2b`) was downloaded with 2026.11.0, 2026.11.1 and every 2026.12 tag and both diffs were read. 2026.11.1 (`0c8dad99`): a request arriving over an app's Unix socket is identified by the socket (`REQUEST_FROM`) and no token is read there. 2026.12.1, 2026.12.3 and 2026.12.4 (`993deb2b`; 2026.12.2 is a hotfix from 2026.12.0 and ships `0c8dad99`): an app whose `homeassistant_api_proxy` is false is refused (the default, `HOMEASSISTANT_API_PROXY_DEFAULT`, is true; these add-ons do not set it), and the calling app is passed to `connect_websocket(app)`, which connects to Core as that app only when `core_binds_app_sockets` is true. That needs `CORE_APP_SOCKET_MIN_VERSION`, which is the placeholder `"TBD"` in 2026.12.4 (Supervisor's own test `test_session_for_app_supervisor_own` pins that Core then gets Supervisor's own session), and no 2026.12 Core binds a socket per app. So the add-on's connection over TCP (`ws://supervisor/core/websocket` with `SUPERVISOR_TOKEN` in the auth message) still gets `{"type": "auth_required", "ha_version": …}` and `{"type": "auth_ok", "ha_version": …}` from `sys_homeassistant.version`, the same message filter (`supervisor/` and `hassio/` command types refused), and its `config/auth/list` still runs on Core as the Supervisor system user. `/core/websocket` is in the security middleware's `no_security_check` list, so Supervisor's new warning about apps calling its API over TCP (`DEPRECATED_TCP_API_REQUEST`, logged for an app's token on other paths) does not apply to this handshake. `supervisor/api/ingress.py` (blob `2e355953`), `supervisor/homeassistant/module.py` and `supervisor/homeassistant/websocket.py` are byte-identical from 2026.11.0 to 2026.12.4.
+- Not yet covered: when a later Supervisor sets `CORE_APP_SOCKET_MIN_VERSION` to a real Core release and that Core binds a socket per app, Core would see the add-on's connection as the app rather than as the Supervisor user. That Core is expected to be a new month, which needs this full review first anyway. If it is instead a later patch release of a reviewed month (accepted by the later-patch rule without its own review), this leg fails closed: `config/auth/list` is `require_admin`, so an app identity that is not an administrator gets an error and the verifier denies. The leg has to be read again at the next add-on release either way.
+- Images that accept 2026.12.0–2026.12.3: the next add-on release built from this source (Hermes 0.5.1 is planned first). Every published image (Odoo 0.5.2 and 0.5.3, EMQX, LiteLLM and Nextcloud 0.5.1, n8n, Hermes and Headscale 0.5.0, and earlier) denies every 2026.12 release, as a new month.
 
 The 0.4.13 images continue to deny these Core versions. Only an image rebuilt and accepted for a new product release includes this reviewed allowlist. Headscale 0.4.14 was the first such release; Odoo, n8n, Hermes, EMQX, LiteLLM and Nextcloud carry the allowlist from their 0.4.14 release.
 
@@ -151,7 +170,9 @@ and for the adjacent `http/const.py`, `http/__init__.py`, `hassio/const.py` and 
      listed version. Then move every example that stood for the version: once it is listed it is neither a later patch
      (`LATER_PATCHES` and the log tests: use the next patch number) nor unreviewed (`NEAR_MISSES`, `UNREVIEWED`; the
      near-miss tests fail until it is removed). For the first release of a new month the unreviewed examples move to the
-     month after it (`2026.12.0` today, in `test_wrong_sequence_and_revoked_machine_capability` and the gateway tests);
+     month after it (`2027.1.0` since the 2026.12 review, in `test_wrong_sequence_and_revoked_machine_capability`, the gateway
+     and static-page tests and `test_the_panel_follows_core_to_a_later_patch_release_and_stops_at_a_new_month`), and the
+     per-release test gets a successor for the new month (`test_core_2026_12_releases_keep_fresh_admin_check`);
    - the version-list sentence in [n8n-ha-role.md](n8n-ha-role.md) ("Compatibility is deliberately restricted to …");
    - the new release's `addons/<product>/CHANGELOG.md`, naming the added versions;
    - the supported-version note in that product's `DOCS.md`, `README.md`, the repository `README.md`, and
@@ -181,9 +202,9 @@ not per request, and cannot be changed at run time):
   newline around it, a `v` prefix, a pre-release (`b`, `rc`, `.dev`), a fourth number and any non-ASCII digit are
   refused, and so is a value that is not a string.
 - The year and month already have a release in `_HA_VERSIONS`, and the patch is greater than the newest reviewed patch of
-  that month. With 2026.11.3 reviewed, 2026.11.4 and every later patch of 2026.11 are accepted (2026.11.0 to 2026.11.3 are
-  listed); 2026.7.0 and 2026.7.1 (before the first reviewed release of July, 2026.7.2) are not, and neither are
-  2026.12.0, 2026.6.9 or any other month that is not listed.
+  that month. With 2026.12.3 reviewed, 2026.12.4 and every later patch of 2026.12 are accepted (2026.12.0 to 2026.12.3 are
+  listed), and so are 2026.11.4 and later; 2026.7.0 and 2026.7.1 (before the first reviewed release of July, 2026.7.2) are
+  not, and neither are 2027.1.0, 2026.6.9 or any other month that is not listed.
 - Nothing else changes. `auth_required` and `auth_ok` must carry the same version; a version that is not accepted is
   refused before the machine token is sent; every decision is a fresh connection with a fresh `config/auth/list` and no
   cache; the answer is parsed as strictly as before (a changed shape denies); only an active, non-system user who is the
@@ -195,10 +216,10 @@ not per request, and cannot be changed at run time):
 
 **Why this is acceptable.** The version string is Supervisor's record of the installed Core, not something a client
 sends; it only says which Core code answers `config/auth/list`. A patch release is a bug-fix release of the code of its
-month, so the contract read for that month is expected to stand. Of the 16 patch releases reviewed so far after a reviewed
-release of the same month (2026.7.3–7.4, 8.1–8.3, 9.1–9.4, 10.1–10.4, 11.1–11.3), 13 changed none of the 21 files of
-the table and 3 changed one each (2026.8.2 `hassio/__init__.py`, 2026.9.3 `onboarding/views.py`, 2026.10.2
-`auth/__init__.py`); in all three the hunks were outside the consumed contract (notes above).
+month, so the contract read for that month is expected to stand. Of the 19 patch releases reviewed so far after a reviewed
+release of the same month (2026.7.3–7.4, 8.1–8.3, 9.1–9.4, 10.1–10.4, 11.1–11.3, 12.1–12.3), 15 changed none of the 21
+files of the table and 4 changed one each (2026.8.2 `hassio/__init__.py`, 2026.9.3 `onboarding/views.py`, 2026.10.2
+`auth/__init__.py`, 2026.12.1 `helpers/json.py`); in all four the hunks were outside the consumed contract (notes above).
 
 **The risk accepted.** A later patch release could change the contract this verifier consumes (the fields of
 `config/auth/list`, the meaning of `is_owner`, `is_active`, `system_generated` or the `system-admin` group, or who
@@ -220,20 +241,26 @@ pre-releases, are not covered: they need the full review above before any add-on
 
 **Where the exposure is today.** The rule holds for every reviewed month, by design: 2026.7.9 or 2026.10.9 would be accepted
 too, and so would a patch of up to three digits. But Home Assistant no longer ships patch releases of the older months
-(the last ones are 2026.7.4, 2026.8.3, 2026.9.4 and 2026.10.4), so in practice the rule newly accepts 2026.11.4 and later,
-nothing before it.
+(the last ones are 2026.7.4, 2026.8.3, 2026.9.4, 2026.10.4 and, so far, 2026.11.3), so in practice the rule newly accepts
+2026.12.4 and later (and a 2026.11.4, should one appear), nothing before it.
 
 **What stands behind the rule, and what does not.** (1) Core's Ingress check is not an independent gate. From Core
 2026.11.0 the dedicated commands `hassio/ingress/info` and `hassio/ingress/session` call `_async_check_ingress_access`
 (`components/hassio/websocket_api.py`, lines 175-183, called at lines 199 and 231 in 2026.11.3), which refuses a user who
 is not an administrator for an add-on whose panel is admin-only (`panel_admin: true`, set by all eight add-ons here).
-2026.7.2, 2026.9.4, 2026.10.0 and 2026.10.4 do not have it. It can also be walked around: `WS_NO_ADMIN_ENDPOINTS` (lines
-60-65) lets a non-administrator call `/ingress/session` through the generic `supervisor/api` command (lines 135-138), and
-Supervisor's `create_session` (`supervisor/api/ingress.py`, 2026.11.0, lines 145-162) checks that the user exists and is
+2026.7.2, 2026.9.4, 2026.10.0 and 2026.10.4 do not have it. On 2026.11.x it can also be walked around:
+`WS_NO_ADMIN_ENDPOINTS` (lines 60-65) lets a non-administrator call `/ingress/session` through the generic `supervisor/api`
+command (lines 135-138). From Core 2026.12.0 that command requires an administrator and `WS_NO_ADMIN_ENDPOINTS` is gone
+(`_async_check_ingress_access` is at lines 158-166, called at 182 and 214, in 2026.12.0 to 2026.12.3), so on 2026.12 a
+non-administrator reaches `create_session` only through the dedicated commands, which refuse it for an admin-only panel.
+It is still not independent of this verifier: `User.is_admin` derives from the same owner flag and `system-admin` group that
+`config/auth/list` reports. Supervisor's
+`create_session` (`supervisor/api/ingress.py`, 2026.11.0 to 2026.12.4, lines 145-162) checks that the user exists and is
 active, not that the user is an administrator. (2) What stops a non-administrator is Supervisor's check on every Ingress
 request: `handler` in `supervisor/api/ingress.py` refuses the request when the add-on's `panel_admin` is set and the user
-is not an administrator (line 191 in 2026.11.0). It exists from Supervisor 2026.10.2 (not in 2026.9.3, 2026.10.0 or
-2026.10.1), so on Core 2026.11.x with the current stable Supervisor (2026.11.0) it is there. It is not independent of
+is not an administrator (line 191 in 2026.11.0 to 2026.12.4, the same blob). It exists from Supervisor 2026.10.2 (not in
+2026.9.3, 2026.10.0 or 2026.10.1), so on Core 2026.11.x and 2026.12.x with the current stable Supervisor (2026.12.4) it is
+there. It is not independent of
 this verifier: Supervisor gets its users by sending `config/auth/list` (`supervisor/homeassistant/module.py`,
 `list_users`) and its `HomeAssistantUser.is_admin` mirrors Core's `User.is_admin` (`supervisor/const.py`), so a Core patch
 release that changed what `config/auth/list` reports would mislead both. It does catch an implementation error on either

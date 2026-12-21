@@ -214,12 +214,13 @@
   「Later patch releases of a reviewed month」）是新接受的風險：add-on 對一個沒逐版審查的 Core 修補版，仍照 `config/auth/list` 回報的
   `is_owner`、`system-admin` 判斷管理員。某個修補版若改了這些欄位的意義卻保留形狀，嚴格解析抓不到，非管理員會被當成管理員。
   - 窗口：從那個修補版發佈，到下一個審過它的 add-on 版本為止。今天實際新增曝險的只有 2026.11.4 起（HA 已不再出 2026.7 到 2026.10 的
-    修補版，最後是 7.4、8.3、9.4、10.4）。
+    修補版，最後是 7.4、8.3、9.4、10.4；2026.11 目前最後是 11.3）；審過 2026.12.0–2026.12.3 的版本（2026-12-22 審查，還沒發布）起再加 2026.12.4 起。
   - 最壞：被誤放行的人能 `token/reveal`、`token/rotate`、改後端連線與憑證、改工具政策，等於取得這個 add-on 連到後端（Odoo、LiteLLM、
     Nextcloud、EMQX、n8n、Hermes、Headscale）的能力。
   - 防線：版本字串嚴格是 `年.月.修補`、月份必須是審過的（新月份、預覽版、其他格式一律不放行）；先驗版本才送權杖；每個請求用新連線即時查角色、
     沒有快取。Supervisor 2026.10.2 起每個 Ingress 請求還有 `panel_admin` 檢查，但它與 add-on 讀同一份 `config/auth/list`，不獨立；Core 2026.11.0
-    起專用指令的 Ingress 檢查可經通用的 `supervisor/api` 繞過，也不是獨立防線。
+    起專用指令的 Ingress 檢查可經通用的 `supervisor/api` 繞過，也不是獨立防線；Core 2026.12.0 起通用的 `supervisor/api` 要管理員，這條繞路沒了，
+    但它判斷管理員用的仍是同一個 Core 欄位，還是不獨立。
   - 偵測：只有 add-on log 的一行（`accepted as a later patch release`），面板沒有提示。
   - 回復：沒有執行時開關，只能發新版（見上一條，推估一個工作天以上）或停 add-on。
 - HA Core 與 Supervisor 會自動更新；平台假設（UC-08、UC-10、sentinel）每次發版重驗並記版本。

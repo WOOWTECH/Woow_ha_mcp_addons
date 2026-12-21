@@ -75,14 +75,14 @@ Hermes Agent v0.23.6 的 Dashboard 經 HTTPS 時，只認依請求命名的 sess
    `9d2670fc…`；`runtime-sources.json` 的上游摘要 `ff8d022e…` 等於 woow-mcp-server `f8ef747a` 的 `apps/hermes/hermes_mcp_server/server.py`）。
 2. Dashboard v0.22.5 照舊可用；`dashboard_url` 要用 Hermes 看到的 scheme（https 時 Secure cookie 不會在 http 送回）。httpx 0.28.1 本機實測：
    Secure cookie 對 `https://` 請求會送、對 `http://` 不送。DOCS 同步加一段。
-3. A13：執行期映像的 PAM（CVE-2025-6020）與 zlib（CVE-2026-85091）安全釘版（`378b1ad`，Odoo 0.5.3 先發）。
-4. A14、A15：停止時關閉執行中新增的帳號（`d727aad`）；權杖歷史接受六位小數秒（#144）。其餘 `d727aad` 的共用上限（帳號索引 19、還原紀錄
+3. A14：執行期映像的 PAM（CVE-2025-6020）與 zlib（CVE-2026-85091）安全釘版（`378b1ad`，Odoo 0.5.3 先發）。
+4. A15、A16：停止時關閉執行中新增的帳號（`d727aad`）；權杖歷史接受六位小數秒（#144）。其餘 `d727aad` 的共用上限（帳號索引 19、還原紀錄
    2 MiB、拒絕訊息節流快取 512、面板清單 20 列）是給 Odoo 的，Hermes 的 `EXTRA_PROFILE_LIMITS` 仍是 3，看不到變化。
 
 v0.5.0..`bcc167b`（樹與 `a9bc915` 相同）會進 Hermes 映像的路徑（`apps/hermes`、`packages/mcp-admin-core`、`packages/mcp-admin-ui`、`apps/runtime`、`docs/provenance`、
 `packaging/entrypoint.py`、`management_launcher.py`、`pyproject.toml`、`uv.lock`）共 22 個檔，來自 `54c5991`（#146）、`fd7f421`（#144）、
 `378b1ad`、`575e328`、`6b9f546`、`d727aad`（#143）；`uv.lock`、`pyproject.toml`、`entrypoint.py`、`management_launcher.py` 沒有動。未發佈清單的
-第 1 節 A13～A15 與第 3.3 節 H6 同一個 commit 更新。
+第 1 節 A14～A16 與第 3.3 節 H6 同一個 commit 更新。
 
 ## 驗收與批准
 
