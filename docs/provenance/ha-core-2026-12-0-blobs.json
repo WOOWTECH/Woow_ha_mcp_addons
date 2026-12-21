@@ -1,0 +1,589 @@
+{
+ "core_tags": {
+  "2026.11.3": "92da9f154079459b9e547126f9bd9fce726de16a",
+  "2026.12.0": "7574142344f54a1d052918c7ecb7c5172f2a7dcb"
+ },
+ "core_released": {
+  "2026.12.0": "2026-12-02"
+ },
+ "supervisor_tags": {
+  "2026.11.0": "c1c6f0a754c0656eb1af189f11009f1cfc4b3e28",
+  "2026.11.1": "5e1b762a9ecd42352259c4c2973896f99126361b",
+  "2026.12.0": "8ee64eb99ba042c58a0321e11d3af9f88bce7599",
+  "2026.12.1": "35a0ef4253763b4caa2fdfb9aa501751650ca46a",
+  "2026.12.2": "689a311a16547147527cf14f847e3eb6430fe9b8",
+  "2026.12.3": "fdf6e2b0cdc0dcf30803a728899495cff892306c",
+  "2026.12.4": "d86616857913bb082ab9026feae2649bd537757b"
+ },
+ "stable_channel": {
+  "checked": "2026-12-22",
+  "source": "https://version.home-assistant.io/stable.json",
+  "supervisor": "2026.12.4",
+  "homeassistant": "2026.12.3"
+ },
+ "method": "2026-12-22, anonymous public reads plus read-only GitHub API calls on the public repositories: GitHub releases (2026.12.0-2026.12.3 stable; 2026.12.0b0-b7 pre-releases), git trees API listings (recursive, not truncated) of the Core tags 2026.11.3 and 2026.12.0-2026.12.3 and of the Supervisor tags 2026.11.0-2026.12.4, the compare API for commit counts and git ls-remote of the Core and Supervisor tags; every listed file downloaded from raw.githubusercontent.com at each tag with its git blob recomputed (blob <size>\\0<bytes>): 130 Core files and 42 Supervisor files, 0 mismatches against the tree listings; the 2026.11.3 blobs equal ha-core-2026-11-3-blobs.json. File counts of the tag comparison come from the two tree listings (the compare API lists at most 300 files).",
+ "files": [
+  {
+   "repo": "core",
+   "path": "components/websocket_api/auth.py",
+   "versions": {
+    "2026.11.3": "244484bfa86026fd57fcd2a31eb79d8da9b26f92",
+    "2026.12.0": "9a272271d30d2e640ede3906c2f977bc36b9a1ab"
+   },
+   "changed": true
+  },
+  {
+   "repo": "core",
+   "path": "components/websocket_api/messages.py",
+   "versions": {
+    "2026.11.3": "f1f543e2257720b625774633ecb671864f2d54e8",
+    "2026.12.0": "f1f543e2257720b625774633ecb671864f2d54e8"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/websocket_api/decorators.py",
+   "versions": {
+    "2026.11.3": "d5df7f88646daf7a4b217500a5192e90aa20c13f",
+    "2026.12.0": "d5df7f88646daf7a4b217500a5192e90aa20c13f"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/websocket_api/connection.py",
+   "versions": {
+    "2026.11.3": "e031b7c429bd6348c0a6957b4b0101896f59db5f",
+    "2026.12.0": "e031b7c429bd6348c0a6957b4b0101896f59db5f"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/websocket_api/http.py",
+   "versions": {
+    "2026.11.3": "da44d879478d17bafb29f34e2e87359c6ae8a250",
+    "2026.12.0": "be294784b52768df6a076c392490355820264b29"
+   },
+   "changed": true
+  },
+  {
+   "repo": "core",
+   "path": "components/websocket_api/commands.py",
+   "versions": {
+    "2026.11.3": "03297e0820d912f98f3441476e00c96fdbfe53dc",
+    "2026.12.0": "a5e904ab193af5878a0dd25cb61f26e5e3dc89eb"
+   },
+   "changed": true
+  },
+  {
+   "repo": "core",
+   "path": "components/websocket_api/__init__.py",
+   "versions": {
+    "2026.11.3": "a00ab2af2e6a9805cb99981ea53d5a340f252a56",
+    "2026.12.0": "a00ab2af2e6a9805cb99981ea53d5a340f252a56"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/websocket_api/const.py",
+   "versions": {
+    "2026.11.3": "f1eb480dd114117779a3abf4ca2e310c338d900e",
+    "2026.12.0": "f1eb480dd114117779a3abf4ca2e310c338d900e"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/config/auth.py",
+   "versions": {
+    "2026.11.3": "75b0c88b916dbc8970afbf4041e1e463690029a8",
+    "2026.12.0": "fe5fac40b0d149e14fd4b2c7f5cf872ae058576c"
+   },
+   "changed": true
+  },
+  {
+   "repo": "core",
+   "path": "components/config/__init__.py",
+   "versions": {
+    "2026.11.3": "784ba83b89fbbb51e7b40e8a91a16d17cd93b6cd",
+    "2026.12.0": "784ba83b89fbbb51e7b40e8a91a16d17cd93b6cd"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "auth/__init__.py",
+   "versions": {
+    "2026.11.3": "851a64b7b32f340b589236d8aebea282814df6bb",
+    "2026.12.0": "742d0e3085a968f073a574af70262b3a31a7a49a"
+   },
+   "changed": true
+  },
+  {
+   "repo": "core",
+   "path": "auth/auth_store.py",
+   "versions": {
+    "2026.11.3": "13ecdfc657a2c6ad97e9e59601932df50648c111",
+    "2026.12.0": "36c156222331aed4b0cc39ce98ffe13e33933113"
+   },
+   "changed": true
+  },
+  {
+   "repo": "core",
+   "path": "auth/const.py",
+   "versions": {
+    "2026.11.3": "05b9e6d7ad6f0bdb4db2e0b0ecfb69af42dbbe21",
+    "2026.12.0": "05b9e6d7ad6f0bdb4db2e0b0ecfb69af42dbbe21"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "auth/models.py",
+   "versions": {
+    "2026.11.3": "7342e9d4b8e9aee392cf112f59f1b718db3feb83",
+    "2026.12.0": "7342e9d4b8e9aee392cf112f59f1b718db3feb83"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "auth/permissions/__init__.py",
+   "versions": {
+    "2026.11.3": "aeab7ff8193d4f343115c9152c020c241a2aff4d",
+    "2026.12.0": "aeab7ff8193d4f343115c9152c020c241a2aff4d"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/hassio/__init__.py",
+   "versions": {
+    "2026.11.3": "a35b70ef1ad856b0fea9e6141f6296deb40bd4e4",
+    "2026.12.0": "d5b21e0130f381d5be7092390b60788ebfd22d60"
+   },
+   "changed": true
+  },
+  {
+   "repo": "core",
+   "path": "components/http/auth.py",
+   "versions": {
+    "2026.11.3": "6188a2be73e2856fa0f652dd5b8ceba67f5ad785",
+    "2026.12.0": "a75c9a8dce35ba62dc09612cd88c79d01c8a46b9"
+   },
+   "changed": true
+  },
+  {
+   "repo": "core",
+   "path": "components/http/auth_util.py",
+   "versions": {
+    "2026.11.3": "4eed144347b036d85dc0a74b61b9769c6121e3e6",
+    "2026.12.0": "4eed144347b036d85dc0a74b61b9769c6121e3e6"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "helpers/json.py",
+   "versions": {
+    "2026.11.3": "c0b2468059d8f44aca5f65539f05a6e9d2e1ded7",
+    "2026.12.0": "c0b2468059d8f44aca5f65539f05a6e9d2e1ded7"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "util/json.py",
+   "versions": {
+    "2026.11.3": "1f8e6a0e3dcfffd440beab938573720014d3692c",
+    "2026.12.0": "880f5a264ac56d9554d32904a087511903234bda"
+   },
+   "changed": true
+  },
+  {
+   "repo": "core",
+   "path": "components/onboarding/views.py",
+   "versions": {
+    "2026.11.3": "21eb4a5f0eb9774e87663be06d8f117f05977ab8",
+    "2026.12.0": "cc27dcebeb0042f96f911387ad7cc0269861e2ed"
+   },
+   "changed": true
+  },
+  {
+   "repo": "core",
+   "path": "components/http/const.py",
+   "versions": {
+    "2026.11.3": "b4d160ab1ac66f7cd0fc64b41393dd5c9d162257",
+    "2026.12.0": "25c8e9ac89a889fa46f24a71b8d1f91b20ac1c3a"
+   },
+   "changed": true
+  },
+  {
+   "repo": "core",
+   "path": "components/http/__init__.py",
+   "versions": {
+    "2026.11.3": "4a6e5e214363073f3d508b756f43239055e9d063",
+    "2026.12.0": "f9c207de210d0b64af22e64b022c6cdfd00c6954"
+   },
+   "changed": true
+  },
+  {
+   "repo": "core",
+   "path": "components/hassio/const.py",
+   "versions": {
+    "2026.11.3": "006649f53350b668d1aa5eace50ee0290187ed0e",
+    "2026.12.0": "941ec141da9b77fb1676a76c81c1e67f2b6e29dc"
+   },
+   "changed": true
+  },
+  {
+   "repo": "core",
+   "path": "components/hassio/auth.py",
+   "versions": {
+    "2026.11.3": "4f728ec81f41c807851d69f298ab45c676f10f7f",
+    "2026.12.0": "f3928c5f99fde5bd8d3886793c8578d6b8d45e0a"
+   },
+   "changed": true
+  },
+  {
+   "repo": "supervisor",
+   "path": "supervisor/api/proxy.py",
+   "versions": {
+    "2026.11.0": "cab849dccb0f3a5d448166ea1b66f6850a334587",
+    "2026.11.1": "0c8dad99ff27a5f9624eb6a5846f699d0edc0d4d",
+    "2026.12.0": "0c8dad99ff27a5f9624eb6a5846f699d0edc0d4d",
+    "2026.12.1": "993deb2bdbfcba597f40f437b9fe8d6c6af4961c",
+    "2026.12.2": "0c8dad99ff27a5f9624eb6a5846f699d0edc0d4d",
+    "2026.12.3": "993deb2bdbfcba597f40f437b9fe8d6c6af4961c",
+    "2026.12.4": "993deb2bdbfcba597f40f437b9fe8d6c6af4961c"
+   },
+   "changed": true,
+   "note": "reviewed against the last reviewed Supervisor 2026.11.0 (cab849dc): 2026.11.1 0c8dad99 (a request over an app's Unix socket is identified by the socket, no token read there), 2026.12.1/12.3/12.4 993deb2b (homeassistant_api_proxy opt-out, default true; connect_websocket(app) uses a per-app Core session only when core_binds_app_sockets, CORE_APP_SOCKET_MIN_VERSION is the placeholder \"TBD\"); 2026.12.2 is a hotfix from 2026.12.0 (0c8dad99). auth_required/auth_ok frames from sys_homeassistant.version, the TCP token check and the supervisor//hassio/ command filter unchanged"
+  }
+ ],
+ "also_read": [
+  {
+   "repo": "core",
+   "path": "components/hassio/websocket_api.py",
+   "versions": {
+    "2026.11.3": "17b6b99235ccd94110ea5511db1f66aaf427e658",
+    "2026.12.0": "62298f391c403adf4a1a1ce7d22ec0dfe8ea9f05"
+   },
+   "changed": true,
+   "why": "cited in docs/ha-role-core-contract.md 'What stands behind the rule': from 2026.12.0 the generic supervisor/api command requires an administrator (lines 111-123) and WS_NO_ADMIN_ENDPOINTS is gone; _async_check_ingress_access is at lines 158-166, called at 182 and 214, in 2026.12.0-2026.12.3"
+  },
+  {
+   "repo": "supervisor",
+   "path": "supervisor/api/ingress.py",
+   "versions": {
+    "2026.11.0": "2e3559531112c59070dca7c7aa5b7a972e129cbf",
+    "2026.11.1": "2e3559531112c59070dca7c7aa5b7a972e129cbf",
+    "2026.12.0": "2e3559531112c59070dca7c7aa5b7a972e129cbf",
+    "2026.12.1": "2e3559531112c59070dca7c7aa5b7a972e129cbf",
+    "2026.12.2": "2e3559531112c59070dca7c7aa5b7a972e129cbf",
+    "2026.12.3": "2e3559531112c59070dca7c7aa5b7a972e129cbf",
+    "2026.12.4": "2e3559531112c59070dca7c7aa5b7a972e129cbf"
+   },
+   "changed": false,
+   "why": "Ingress handler refuses a non-admin user for a panel_admin app (line 191); create_session lines 145-162"
+  },
+  {
+   "repo": "supervisor",
+   "path": "supervisor/homeassistant/module.py",
+   "versions": {
+    "2026.11.0": "b9b023829271fd783340c9b0c3f6676f3c607ac2",
+    "2026.11.1": "b9b023829271fd783340c9b0c3f6676f3c607ac2",
+    "2026.12.0": "b9b023829271fd783340c9b0c3f6676f3c607ac2",
+    "2026.12.1": "b9b023829271fd783340c9b0c3f6676f3c607ac2",
+    "2026.12.2": "b9b023829271fd783340c9b0c3f6676f3c607ac2",
+    "2026.12.3": "b9b023829271fd783340c9b0c3f6676f3c607ac2",
+    "2026.12.4": "b9b023829271fd783340c9b0c3f6676f3c607ac2"
+   },
+   "changed": false,
+   "why": "list_users sends config/auth/list"
+  },
+  {
+   "repo": "supervisor",
+   "path": "supervisor/homeassistant/websocket.py",
+   "versions": {
+    "2026.11.0": "145b5f0c5f63a445a13a6cddacc821854e5c698a",
+    "2026.11.1": "145b5f0c5f63a445a13a6cddacc821854e5c698a",
+    "2026.12.0": "145b5f0c5f63a445a13a6cddacc821854e5c698a",
+    "2026.12.1": "145b5f0c5f63a445a13a6cddacc821854e5c698a",
+    "2026.12.2": "145b5f0c5f63a445a13a6cddacc821854e5c698a",
+    "2026.12.3": "145b5f0c5f63a445a13a6cddacc821854e5c698a",
+    "2026.12.4": "145b5f0c5f63a445a13a6cddacc821854e5c698a"
+   },
+   "changed": false,
+   "why": "Supervisor's WebSocket client to Core"
+  },
+  {
+   "repo": "supervisor",
+   "path": "supervisor/const.py",
+   "versions": {
+    "2026.11.0": "a56eb305e0ea3a152e66d73b5e9f37bb133e470f",
+    "2026.11.1": "df033fec02e358c819fca1a19bf1c2043ae60984",
+    "2026.12.0": "df033fec02e358c819fca1a19bf1c2043ae60984",
+    "2026.12.1": "2d20c0e401e39fb06c0dc993c1503de141bcac3a",
+    "2026.12.2": "df033fec02e358c819fca1a19bf1c2043ae60984",
+    "2026.12.3": "2d20c0e401e39fb06c0dc993c1503de141bcac3a",
+    "2026.12.4": "2d20c0e401e39fb06c0dc993c1503de141bcac3a"
+   },
+   "changed": true,
+   "why": "HomeAssistantUser.is_admin mirrors Core's User.is_admin; new ATTR_HOMEASSISTANT_API_PROXY, ATTR_SUPERVISOR_API_TCP"
+  }
+ ],
+ "tag_comparison": {
+  "range": "2026.11.3...2026.12.0",
+  "commits": 3649,
+  "behind": 0,
+  "files_changed": 8481,
+  "contract_paths": [
+   "homeassistant/auth/",
+   "homeassistant/components/auth/",
+   "homeassistant/components/websocket_api/",
+   "homeassistant/components/http/",
+   "homeassistant/components/hassio/",
+   "homeassistant/components/config/",
+   "homeassistant/components/onboarding/",
+   "homeassistant/components/person/"
+  ],
+  "contract_paths_changed": [
+   "homeassistant/auth/__init__.py",
+   "homeassistant/auth/auth_store.py",
+   "homeassistant/auth/jwt_wrapper.py",
+   "homeassistant/auth/mfa_modules/notify.py",
+   "homeassistant/auth/providers/trusted_networks.py",
+   "homeassistant/components/auth/login_flow.py",
+   "homeassistant/components/config/auth.py",
+   "homeassistant/components/config/automation.py",
+   "homeassistant/components/config/config_entries.py",
+   "homeassistant/components/config/const.py",
+   "homeassistant/components/config/core.py",
+   "homeassistant/components/config/device_registry.py",
+   "homeassistant/components/config/entity_registry.py",
+   "homeassistant/components/config/label_registry.py",
+   "homeassistant/components/config/llm.py",
+   "homeassistant/components/config/script.py",
+   "homeassistant/components/config/view.py",
+   "homeassistant/components/hassio/__init__.py",
+   "homeassistant/components/hassio/auth.py",
+   "homeassistant/components/hassio/backup.py",
+   "homeassistant/components/hassio/const.py",
+   "homeassistant/components/hassio/coordinator.py",
+   "homeassistant/components/hassio/handler.py",
+   "homeassistant/components/hassio/http.py",
+   "homeassistant/components/hassio/ingress.py",
+   "homeassistant/components/hassio/llm.py",
+   "homeassistant/components/hassio/manifest.json",
+   "homeassistant/components/hassio/repairs.py",
+   "homeassistant/components/hassio/sensor.py",
+   "homeassistant/components/hassio/services.py",
+   "homeassistant/components/hassio/services.yaml",
+   "homeassistant/components/hassio/strings.json",
+   "homeassistant/components/hassio/system_health.py",
+   "homeassistant/components/hassio/update.py",
+   "homeassistant/components/hassio/websocket_api.py",
+   "homeassistant/components/http/__init__.py",
+   "homeassistant/components/http/auth.py",
+   "homeassistant/components/http/config.py",
+   "homeassistant/components/http/const.py",
+   "homeassistant/components/http/server.py",
+   "homeassistant/components/http/websocket_api.py",
+   "homeassistant/components/onboarding/views.py",
+   "homeassistant/components/person/__init__.py",
+   "homeassistant/components/websocket_api/auth.py",
+   "homeassistant/components/websocket_api/automation.py",
+   "homeassistant/components/websocket_api/commands.py",
+   "homeassistant/components/websocket_api/http.py"
+  ],
+  "changed_outside_integrations_and_tests": "181 files outside homeassistant/components/ and tests/ (CI, tooling, generated tables, core modules); those under homeassistant/ that a WebSocket admin query passes through are covered by the 25 files",
+  "integrations_changed": "949 integrations (new month)",
+  "contract_path_diffs_read": [
+   {
+    "path": "homeassistant/auth/__init__.py",
+    "blob_2026.12.0": "742d0e3085a968f073a574af70262b3a31a7a49a",
+    "lines": "+13 -0",
+    "change": "new AuthManager.async_log_access_token_usage: returns unless token_type is long-lived access token, then AuthStore.async_log_long_lived_access_token_usage; async_get_users, groups and roles unchanged"
+   },
+   {
+    "path": "homeassistant/auth/auth_store.py",
+    "blob_2026.12.0": "36c156222331aed4b0cc39ce98ffe13e33933113",
+    "lines": "+44 -1",
+    "change": "long-lived access token last_used_at/last_used_ip with one save timer (60 s), flushed on EVENT_HOMEASSISTANT_STOP and cancelled by any save; users, groups and async_get_users unchanged"
+   },
+   {
+    "path": "homeassistant/auth/jwt_wrapper.py",
+    "blob_2026.12.0": "619b9def14b3600677efe57f52047fbc5cf12c34",
+    "lines": "+24 -1",
+    "change": "HS256 key preparation cached (lru_cache)"
+   },
+   {
+    "path": "homeassistant/auth/mfa_modules/notify.py",
+    "blob_2026.12.0": "e608f46f11fd876886acd675fb027ef3b73d0462",
+    "lines": "+0 -1",
+    "change": "an assert removed"
+   },
+   {
+    "path": "homeassistant/auth/providers/trusted_networks.py",
+    "blob_2026.12.0": "75354397f10ae2ff457c2cea5899d23db5596984",
+    "lines": "+8 -6",
+    "change": "typing of trusted_proxies"
+   },
+   {
+    "path": "homeassistant/components/auth/login_flow.py",
+    "blob_2026.12.0": "87a96cafe0b7ab5edd71c06350c8b300e5eef277",
+    "lines": "+15 -2",
+    "change": "/.well-known/oauth-protected-resource/<path> answers for registered paths that require auth"
+   },
+   {
+    "path": "homeassistant/components/config/auth.py",
+    "blob_2026.12.0": "fe5fac40b0d149e14fd4b2c7f5cf872ae058576c",
+    "lines": "+5 -1",
+    "change": "websocket_update (config/auth/update) answers a ValueError from async_update_user with invalid_format; websocket_list (config/auth/list, require_admin, async_get_users) and _user_info unchanged"
+   },
+   {
+    "path": "homeassistant/components/hassio/__init__.py",
+    "blob_2026.12.0": "d5b21e0130f381d5be7092390b60788ebfd22d60",
+    "lines": "+35 -32",
+    "change": "env check accepts SUPERVISOR_SOCKET or SUPERVISOR_TOKEN; Core log reader streams through aiohasupervisor; HassIOView takes the Supervisor connection; deletes the stale legacy_homeassistant_folder issue; Supervisor system user still created by async_create_system_user in system-admin (DATA_SUPERVISOR_USER)"
+   },
+   {
+    "path": "homeassistant/components/hassio/auth.py",
+    "blob_2026.12.0": "f3928c5f99fde5bd8d3886793c8578d6b8d45e0a",
+    "lines": "+20 -3",
+    "change": "/api/hassio_auth (Supervisor checking an add-on user's name and password) returns the user's group ids, system-admin folded in for the owner, and refuses an inactive user; not called by the add-on"
+   },
+   {
+    "path": "homeassistant/components/hassio/const.py",
+    "blob_2026.12.0": "941ec141da9b77fb1676a76c81c1e67f2b6e29dc",
+    "lines": "+20 -9",
+    "change": "constants: X_FORWARDED_PREFIX, ENV_SUPERVISOR(_SOCKET/_TOKEN), deprecated-TCP-API issue texts; DATA_COMPONENT and DATA_HASSIO_HOST removed"
+   },
+   {
+    "path": "homeassistant/components/hassio/handler.py",
+    "blob_2026.12.0": "fa0692c553d81d7cf014496b221facb4653b9cd1",
+    "lines": "+110 -33",
+    "change": "SupervisorConnection: Unix socket (SUPERVISOR_SOCKET, no token) or TCP with SUPERVISOR_TOKEN"
+   },
+   {
+    "path": "homeassistant/components/hassio/http.py",
+    "blob_2026.12.0": "e1b22d89ebd0f9aed43893310c434b907fe85ae1",
+    "lines": "+6 -10",
+    "change": "uses the Supervisor connection object and its auth headers"
+   },
+   {
+    "path": "homeassistant/components/hassio/ingress.py",
+    "blob_2026.12.0": "629088062061b66a28109009f20f6865cf1577b3",
+    "lines": "+12 -15",
+    "change": "uses the Supervisor connection object; adds X-Forwarded-Prefix next to X-Ingress-Path (deprecated, removal 2027.12); the add-on reads X-Ingress-Path only"
+   },
+   {
+    "path": "homeassistant/components/hassio/websocket_api.py",
+    "blob_2026.12.0": "62298f391c403adf4a1a1ce7d22ec0dfe8ea9f05",
+    "lines": "+8 -25",
+    "change": "generic supervisor/api command gets @require_admin (lines 111-123) and WS_NO_ADMIN_ENDPOINTS with its options stripping is removed: a tightening; _async_check_ingress_access (lines 158-166, called at 182 and 214) unchanged"
+   },
+   {
+    "path": "homeassistant/components/http/__init__.py",
+    "blob_2026.12.0": "f9c207de210d0b64af22e64b022c6cdfd00c6954",
+    "lines": "+20 -2",
+    "change": "verifies the peer certificate of a pending config when only remote access requires it, so an invalid one reverts"
+   },
+   {
+    "path": "homeassistant/components/http/auth.py",
+    "blob_2026.12.0": "a75c9a8dce35ba62dc09612cd88c79d01c8a46b9",
+    "lines": "+1 -0",
+    "change": "async_validate_auth_header calls hass.auth.async_log_access_token_usage after async_user_not_allowed_do_auth; the Supervisor Unix-socket authentication is unchanged"
+   },
+   {
+    "path": "homeassistant/components/http/config.py",
+    "blob_2026.12.0": "b6c02fde3e917658ea1c982d4019643ad83c4ad1",
+    "lines": "+11 -1",
+    "change": "storage 3.2: ssl_peer_certificate_remote (default false)"
+   },
+   {
+    "path": "homeassistant/components/http/const.py",
+    "blob_2026.12.0": "25c8e9ac89a889fa46f24a71b8d1f91b20ac1c3a",
+    "lines": "+3 -0",
+    "change": "CONF_SSL_PEER_CERTIFICATE_REMOTE (storage only)"
+   },
+   {
+    "path": "homeassistant/components/http/server.py",
+    "blob_2026.12.0": "2f2142789633278cc36e6313a90cd78e3443e652",
+    "lines": "+52 -1",
+    "change": "peer certificate verification helper; async_path_requires_auth for the OAuth resource metadata"
+   },
+   {
+    "path": "homeassistant/components/http/websocket_api.py",
+    "blob_2026.12.0": "912475af3e5aa04ad92fa0b59546565214f25dd6",
+    "lines": "+41 -2",
+    "change": "http/config/configure validates the remote peer certificate option"
+   },
+   {
+    "path": "homeassistant/components/onboarding/views.py",
+    "blob_2026.12.0": "cc27dcebeb0042f96f911387ad7cc0269861e2ed",
+    "lines": "+3 -3",
+    "change": "a TYPE_CHECKING import moved below the .const import; owner creation unchanged"
+   },
+   {
+    "path": "homeassistant/components/person/__init__.py",
+    "blob_2026.12.0": "1556215512ed69d9addf789b9001c411fcdb971b",
+    "lines": "+1 -0",
+    "change": "@callback on ws_list_item"
+   },
+   {
+    "path": "homeassistant/components/websocket_api/auth.py",
+    "blob_2026.12.0": "9a272271d30d2e640ede3906c2f977bc36b9a1ab",
+    "lines": "+3 -0",
+    "change": "after the refresh-token check and before ActiveConnection, calls hass.auth.async_log_access_token_usage(refresh_token, remote); returns at once for every token that is not a long-lived access token; no frame added or changed"
+   },
+   {
+    "path": "homeassistant/components/websocket_api/automation.py",
+    "blob_2026.12.0": "1e6dcc86c8679045314517313d19db373654c278",
+    "lines": "+15 -0",
+    "change": "entity filters match capabilities"
+   },
+   {
+    "path": "homeassistant/components/websocket_api/commands.py",
+    "blob_2026.12.0": "a5e904ab193af5878a0dd25cb61f26e5e3dc89eb",
+    "lines": "+68 -22",
+    "change": "new subscribe_bootstrap_progress command; service-call error log names the target; trigger/condition/sequence validation errors prepend their path; validate_config returns structured errors; no admin decorator or result envelope changed"
+   },
+   {
+    "path": "homeassistant/components/websocket_api/http.py",
+    "blob_2026.12.0": "be294784b52768df6a076c392490355820264b29",
+    "lines": "+13 -1",
+    "change": "ConnectionResetError while writing is a logged disconnect; while Core is stopping, wsock.close() waits at most 0.25 s"
+   }
+  ],
+  "outside_diffs_read": [],
+  "contract_paths_changed_not_listed_in_diffs_read": [
+   "homeassistant/components/config/automation.py",
+   "homeassistant/components/config/config_entries.py",
+   "homeassistant/components/config/const.py",
+   "homeassistant/components/config/core.py",
+   "homeassistant/components/config/device_registry.py",
+   "homeassistant/components/config/entity_registry.py",
+   "homeassistant/components/config/label_registry.py",
+   "homeassistant/components/config/llm.py",
+   "homeassistant/components/config/script.py",
+   "homeassistant/components/config/view.py",
+   "homeassistant/components/hassio/backup.py",
+   "homeassistant/components/hassio/coordinator.py",
+   "homeassistant/components/hassio/llm.py",
+   "homeassistant/components/hassio/manifest.json",
+   "homeassistant/components/hassio/repairs.py",
+   "homeassistant/components/hassio/sensor.py",
+   "homeassistant/components/hassio/services.py",
+   "homeassistant/components/hassio/services.yaml",
+   "homeassistant/components/hassio/strings.json",
+   "homeassistant/components/hassio/system_health.py",
+   "homeassistant/components/hassio/update.py"
+  ],
+  "note_not_listed": "hassio backup, coordinator, llm, manifest, repairs, sensor, services, strings, system_health, update and config automation, config_entries, device/entity/label registry, llm, script: integration features of those components, not the config/auth/list path or the Supervisor handshake; their WebSocket commands keep their own require_admin decorators"
+ }
+}

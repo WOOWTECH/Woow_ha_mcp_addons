@@ -1,0 +1,393 @@
+{
+ "core_tags": {
+  "2026.12.1": "75c9cebdc3bfc891520c653592443fd8d13ca88c",
+  "2026.12.2": "9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd"
+ },
+ "core_released": {
+  "2026.12.2": "2026-12-10"
+ },
+ "supervisor_tags": {
+  "2026.11.0": "c1c6f0a754c0656eb1af189f11009f1cfc4b3e28",
+  "2026.11.1": "5e1b762a9ecd42352259c4c2973896f99126361b",
+  "2026.12.0": "8ee64eb99ba042c58a0321e11d3af9f88bce7599",
+  "2026.12.1": "35a0ef4253763b4caa2fdfb9aa501751650ca46a",
+  "2026.12.2": "689a311a16547147527cf14f847e3eb6430fe9b8",
+  "2026.12.3": "fdf6e2b0cdc0dcf30803a728899495cff892306c",
+  "2026.12.4": "d86616857913bb082ab9026feae2649bd537757b"
+ },
+ "stable_channel": {
+  "checked": "2026-12-22",
+  "source": "https://version.home-assistant.io/stable.json",
+  "supervisor": "2026.12.4",
+  "homeassistant": "2026.12.3"
+ },
+ "method": "2026-12-22, anonymous public reads plus read-only GitHub API calls on the public repositories: GitHub releases (2026.12.0-2026.12.3 stable; 2026.12.0b0-b7 pre-releases), git trees API listings (recursive, not truncated) of the Core tags 2026.11.3 and 2026.12.0-2026.12.3 and of the Supervisor tags 2026.11.0-2026.12.4, the compare API for commit counts and git ls-remote of the Core and Supervisor tags; every listed file downloaded from raw.githubusercontent.com at each tag with its git blob recomputed (blob <size>\\0<bytes>): 130 Core files and 42 Supervisor files, 0 mismatches against the tree listings; the 2026.11.3 blobs equal ha-core-2026-11-3-blobs.json. File counts of the tag comparison come from the two tree listings (the compare API lists at most 300 files).",
+ "files": [
+  {
+   "repo": "core",
+   "path": "components/websocket_api/auth.py",
+   "versions": {
+    "2026.12.1": "9a272271d30d2e640ede3906c2f977bc36b9a1ab",
+    "2026.12.2": "9a272271d30d2e640ede3906c2f977bc36b9a1ab"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/websocket_api/messages.py",
+   "versions": {
+    "2026.12.1": "f1f543e2257720b625774633ecb671864f2d54e8",
+    "2026.12.2": "f1f543e2257720b625774633ecb671864f2d54e8"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/websocket_api/decorators.py",
+   "versions": {
+    "2026.12.1": "d5df7f88646daf7a4b217500a5192e90aa20c13f",
+    "2026.12.2": "d5df7f88646daf7a4b217500a5192e90aa20c13f"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/websocket_api/connection.py",
+   "versions": {
+    "2026.12.1": "e031b7c429bd6348c0a6957b4b0101896f59db5f",
+    "2026.12.2": "e031b7c429bd6348c0a6957b4b0101896f59db5f"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/websocket_api/http.py",
+   "versions": {
+    "2026.12.1": "be294784b52768df6a076c392490355820264b29",
+    "2026.12.2": "be294784b52768df6a076c392490355820264b29"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/websocket_api/commands.py",
+   "versions": {
+    "2026.12.1": "a5e904ab193af5878a0dd25cb61f26e5e3dc89eb",
+    "2026.12.2": "a5e904ab193af5878a0dd25cb61f26e5e3dc89eb"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/websocket_api/__init__.py",
+   "versions": {
+    "2026.12.1": "a00ab2af2e6a9805cb99981ea53d5a340f252a56",
+    "2026.12.2": "a00ab2af2e6a9805cb99981ea53d5a340f252a56"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/websocket_api/const.py",
+   "versions": {
+    "2026.12.1": "f1eb480dd114117779a3abf4ca2e310c338d900e",
+    "2026.12.2": "f1eb480dd114117779a3abf4ca2e310c338d900e"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/config/auth.py",
+   "versions": {
+    "2026.12.1": "fe5fac40b0d149e14fd4b2c7f5cf872ae058576c",
+    "2026.12.2": "fe5fac40b0d149e14fd4b2c7f5cf872ae058576c"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/config/__init__.py",
+   "versions": {
+    "2026.12.1": "784ba83b89fbbb51e7b40e8a91a16d17cd93b6cd",
+    "2026.12.2": "784ba83b89fbbb51e7b40e8a91a16d17cd93b6cd"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "auth/__init__.py",
+   "versions": {
+    "2026.12.1": "742d0e3085a968f073a574af70262b3a31a7a49a",
+    "2026.12.2": "742d0e3085a968f073a574af70262b3a31a7a49a"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "auth/auth_store.py",
+   "versions": {
+    "2026.12.1": "36c156222331aed4b0cc39ce98ffe13e33933113",
+    "2026.12.2": "36c156222331aed4b0cc39ce98ffe13e33933113"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "auth/const.py",
+   "versions": {
+    "2026.12.1": "05b9e6d7ad6f0bdb4db2e0b0ecfb69af42dbbe21",
+    "2026.12.2": "05b9e6d7ad6f0bdb4db2e0b0ecfb69af42dbbe21"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "auth/models.py",
+   "versions": {
+    "2026.12.1": "7342e9d4b8e9aee392cf112f59f1b718db3feb83",
+    "2026.12.2": "7342e9d4b8e9aee392cf112f59f1b718db3feb83"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "auth/permissions/__init__.py",
+   "versions": {
+    "2026.12.1": "aeab7ff8193d4f343115c9152c020c241a2aff4d",
+    "2026.12.2": "aeab7ff8193d4f343115c9152c020c241a2aff4d"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/hassio/__init__.py",
+   "versions": {
+    "2026.12.1": "d5b21e0130f381d5be7092390b60788ebfd22d60",
+    "2026.12.2": "d5b21e0130f381d5be7092390b60788ebfd22d60"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/http/auth.py",
+   "versions": {
+    "2026.12.1": "a75c9a8dce35ba62dc09612cd88c79d01c8a46b9",
+    "2026.12.2": "a75c9a8dce35ba62dc09612cd88c79d01c8a46b9"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/http/auth_util.py",
+   "versions": {
+    "2026.12.1": "4eed144347b036d85dc0a74b61b9769c6121e3e6",
+    "2026.12.2": "4eed144347b036d85dc0a74b61b9769c6121e3e6"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "helpers/json.py",
+   "versions": {
+    "2026.12.1": "4b615ef0e94ae4f207f044836e9db6d7ffff3e35",
+    "2026.12.2": "4b615ef0e94ae4f207f044836e9db6d7ffff3e35"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "util/json.py",
+   "versions": {
+    "2026.12.1": "880f5a264ac56d9554d32904a087511903234bda",
+    "2026.12.2": "880f5a264ac56d9554d32904a087511903234bda"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/onboarding/views.py",
+   "versions": {
+    "2026.12.1": "cc27dcebeb0042f96f911387ad7cc0269861e2ed",
+    "2026.12.2": "cc27dcebeb0042f96f911387ad7cc0269861e2ed"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/http/const.py",
+   "versions": {
+    "2026.12.1": "25c8e9ac89a889fa46f24a71b8d1f91b20ac1c3a",
+    "2026.12.2": "25c8e9ac89a889fa46f24a71b8d1f91b20ac1c3a"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/http/__init__.py",
+   "versions": {
+    "2026.12.1": "f9c207de210d0b64af22e64b022c6cdfd00c6954",
+    "2026.12.2": "f9c207de210d0b64af22e64b022c6cdfd00c6954"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/hassio/const.py",
+   "versions": {
+    "2026.12.1": "941ec141da9b77fb1676a76c81c1e67f2b6e29dc",
+    "2026.12.2": "941ec141da9b77fb1676a76c81c1e67f2b6e29dc"
+   },
+   "changed": false
+  },
+  {
+   "repo": "core",
+   "path": "components/hassio/auth.py",
+   "versions": {
+    "2026.12.1": "f3928c5f99fde5bd8d3886793c8578d6b8d45e0a",
+    "2026.12.2": "f3928c5f99fde5bd8d3886793c8578d6b8d45e0a"
+   },
+   "changed": false
+  },
+  {
+   "repo": "supervisor",
+   "path": "supervisor/api/proxy.py",
+   "versions": {
+    "2026.11.0": "cab849dccb0f3a5d448166ea1b66f6850a334587",
+    "2026.11.1": "0c8dad99ff27a5f9624eb6a5846f699d0edc0d4d",
+    "2026.12.0": "0c8dad99ff27a5f9624eb6a5846f699d0edc0d4d",
+    "2026.12.1": "993deb2bdbfcba597f40f437b9fe8d6c6af4961c",
+    "2026.12.2": "0c8dad99ff27a5f9624eb6a5846f699d0edc0d4d",
+    "2026.12.3": "993deb2bdbfcba597f40f437b9fe8d6c6af4961c",
+    "2026.12.4": "993deb2bdbfcba597f40f437b9fe8d6c6af4961c"
+   },
+   "changed": true,
+   "note": "reviewed against the last reviewed Supervisor 2026.11.0 (cab849dc): 2026.11.1 0c8dad99 (a request over an app's Unix socket is identified by the socket, no token read there), 2026.12.1/12.3/12.4 993deb2b (homeassistant_api_proxy opt-out, default true; connect_websocket(app) uses a per-app Core session only when core_binds_app_sockets, CORE_APP_SOCKET_MIN_VERSION is the placeholder \"TBD\"); 2026.12.2 is a hotfix from 2026.12.0 (0c8dad99). auth_required/auth_ok frames from sys_homeassistant.version, the TCP token check and the supervisor//hassio/ command filter unchanged"
+  }
+ ],
+ "also_read": [
+  {
+   "repo": "core",
+   "path": "components/hassio/websocket_api.py",
+   "versions": {
+    "2026.12.1": "62298f391c403adf4a1a1ce7d22ec0dfe8ea9f05",
+    "2026.12.2": "62298f391c403adf4a1a1ce7d22ec0dfe8ea9f05"
+   },
+   "changed": false,
+   "why": "cited in docs/ha-role-core-contract.md 'What stands behind the rule': from 2026.12.0 the generic supervisor/api command requires an administrator (lines 111-123) and WS_NO_ADMIN_ENDPOINTS is gone; _async_check_ingress_access is at lines 158-166, called at 182 and 214, in 2026.12.0-2026.12.3"
+  },
+  {
+   "repo": "supervisor",
+   "path": "supervisor/api/ingress.py",
+   "versions": {
+    "2026.11.0": "2e3559531112c59070dca7c7aa5b7a972e129cbf",
+    "2026.11.1": "2e3559531112c59070dca7c7aa5b7a972e129cbf",
+    "2026.12.0": "2e3559531112c59070dca7c7aa5b7a972e129cbf",
+    "2026.12.1": "2e3559531112c59070dca7c7aa5b7a972e129cbf",
+    "2026.12.2": "2e3559531112c59070dca7c7aa5b7a972e129cbf",
+    "2026.12.3": "2e3559531112c59070dca7c7aa5b7a972e129cbf",
+    "2026.12.4": "2e3559531112c59070dca7c7aa5b7a972e129cbf"
+   },
+   "changed": false,
+   "why": "Ingress handler refuses a non-admin user for a panel_admin app (line 191); create_session lines 145-162"
+  },
+  {
+   "repo": "supervisor",
+   "path": "supervisor/homeassistant/module.py",
+   "versions": {
+    "2026.11.0": "b9b023829271fd783340c9b0c3f6676f3c607ac2",
+    "2026.11.1": "b9b023829271fd783340c9b0c3f6676f3c607ac2",
+    "2026.12.0": "b9b023829271fd783340c9b0c3f6676f3c607ac2",
+    "2026.12.1": "b9b023829271fd783340c9b0c3f6676f3c607ac2",
+    "2026.12.2": "b9b023829271fd783340c9b0c3f6676f3c607ac2",
+    "2026.12.3": "b9b023829271fd783340c9b0c3f6676f3c607ac2",
+    "2026.12.4": "b9b023829271fd783340c9b0c3f6676f3c607ac2"
+   },
+   "changed": false,
+   "why": "list_users sends config/auth/list"
+  },
+  {
+   "repo": "supervisor",
+   "path": "supervisor/homeassistant/websocket.py",
+   "versions": {
+    "2026.11.0": "145b5f0c5f63a445a13a6cddacc821854e5c698a",
+    "2026.11.1": "145b5f0c5f63a445a13a6cddacc821854e5c698a",
+    "2026.12.0": "145b5f0c5f63a445a13a6cddacc821854e5c698a",
+    "2026.12.1": "145b5f0c5f63a445a13a6cddacc821854e5c698a",
+    "2026.12.2": "145b5f0c5f63a445a13a6cddacc821854e5c698a",
+    "2026.12.3": "145b5f0c5f63a445a13a6cddacc821854e5c698a",
+    "2026.12.4": "145b5f0c5f63a445a13a6cddacc821854e5c698a"
+   },
+   "changed": false,
+   "why": "Supervisor's WebSocket client to Core"
+  },
+  {
+   "repo": "supervisor",
+   "path": "supervisor/const.py",
+   "versions": {
+    "2026.11.0": "a56eb305e0ea3a152e66d73b5e9f37bb133e470f",
+    "2026.11.1": "df033fec02e358c819fca1a19bf1c2043ae60984",
+    "2026.12.0": "df033fec02e358c819fca1a19bf1c2043ae60984",
+    "2026.12.1": "2d20c0e401e39fb06c0dc993c1503de141bcac3a",
+    "2026.12.2": "df033fec02e358c819fca1a19bf1c2043ae60984",
+    "2026.12.3": "2d20c0e401e39fb06c0dc993c1503de141bcac3a",
+    "2026.12.4": "2d20c0e401e39fb06c0dc993c1503de141bcac3a"
+   },
+   "changed": true,
+   "why": "HomeAssistantUser.is_admin mirrors Core's User.is_admin; new ATTR_HOMEASSISTANT_API_PROXY, ATTR_SUPERVISOR_API_TCP"
+  }
+ ],
+ "tag_comparison": {
+  "range": "2026.12.1...2026.12.2",
+  "commits": 34,
+  "behind": 0,
+  "files_changed": 52,
+  "contract_paths": [
+   "homeassistant/auth/",
+   "homeassistant/components/auth/",
+   "homeassistant/components/websocket_api/",
+   "homeassistant/components/http/",
+   "homeassistant/components/hassio/",
+   "homeassistant/components/config/",
+   "homeassistant/components/onboarding/",
+   "homeassistant/components/person/"
+  ],
+  "contract_paths_changed": [],
+  "changed_outside_integrations_and_tests": [
+   ".github/renovate.json",
+   "homeassistant/const.py",
+   "homeassistant/package_constraints.txt",
+   "packages/pytest-homeassistant/pytest_homeassistant/components/mqtt/common.py",
+   "pyproject.toml",
+   "requirements.txt",
+   "requirements_all.txt",
+   "script/licenses.py"
+  ],
+  "integrations_changed": [
+   "airzone",
+   "alexa_devices",
+   "any_list",
+   "asuswrt",
+   "cloud",
+   "comelit",
+   "emulated_kasa",
+   "esphome",
+   "fujitsu_infrared",
+   "google_assistant",
+   "hp_printer",
+   "laundrify",
+   "melcloud_home",
+   "midea",
+   "mqtt",
+   "onedrive",
+   "onedrive_for_business",
+   "onvif",
+   "point",
+   "sense",
+   "smlight",
+   "vitesy",
+   "webdav"
+  ],
+  "contract_path_diffs_read": [],
+  "outside_diffs_read": []
+ }
+}
