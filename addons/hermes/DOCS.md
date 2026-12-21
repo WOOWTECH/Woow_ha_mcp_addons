@@ -27,6 +27,8 @@ MCP 端點（Bearer token）不經這項檢查，不受影響。新月份的 Cor
 目前為空，不放 credentials、不覆寫 state。typed 表單已經 test-only role 連真 Core 驗證，
 **不是正式 HA 管理可用宣稱**。需確認 gateway/dashboard 版本與實際 port；敏感成功 payload 仍需 backend least-privilege/output review。
 
+**Hermes Dashboard 版本與 `dashboard_url` 的 scheme**（0.5.1 起）：Hermes Agent Dashboard v0.22.5 與 v0.23.6 都可以用。v0.23.6 經 HTTPS 時只認依請求命名的 session cookie（網站根目錄是 `__Host-hermes_session_at`，代理的子路徑後面是 `__Secure-hermes_session_at`）；0.5.0 的子程式送回的是 `hermes_session_at`，所以登入成功之後 Dashboard 工具仍回 401（「credentials rejected」），0.5.1 改成照登入回應發的 cookie 原樣送回（woow-mcp-server #165）。`dashboard_url` 要填 Hermes 自己看到的 scheme：Hermes 經 HTTPS 提供（直接，或代理用 `X-Forwarded-Proto: https` 轉送）時填 `https://` 網址；填 `http://` 時，Hermes 發的是 Secure cookie，在 http 上不會送回，Dashboard 一樣回 401。
+
 工具頁依實際 metadata 顯示每個工具的停用開關與寫入授權（寫入工具一個 grant，混合工具每個寫入 operation 一個）；保存取代全部
 `enabled_write_tools` 並 `writes_enabled:false`，disabled 優先；失配／過期契約停止保存。
 **全部工具與寫入預設開啟**：新安裝，以及從 0.1.x 升級時一次（state schema 4 遷移：寫入全開、0.1.x 的停用清單清空，token、連線與對外端點保留）；之後管理員取消的寫入或停用的工具，重啟與升級都維持。**從 0.1.x 升級**：0.3.0–0.4.1 會先停在管理面板的升級確認頁（MCP 回 503，直到管理員確認）；**下一版起（未發版，負責人 2026-10-27 決定）**第一次啟動就自動一次性全開，MCP 立刻可用，舊設定的限制存成 `/data/mcp/owner-defaults-20261025-recovery.json`，管理面板事後顯示「已於 <時間> 自動套用預設全開」與升級前後差異（只在管理面板與 add-on log 的一行，沒有其他提示：升級後請打開管理面板查看），可選「還原升級前的限制」（關回舊設定停用的工具；寫入只保留舊設定授權過的，新版才有的寫入操作也取消，與 0.1.x 實際能做的相同；新版才有的工具不會被停用（讀取照常可用））或「保持全開，不再提示」；已是 schema 4 的設定一律不動，讀不到或壞掉的設定不遷移、不覆寫，add-on 停止並在 log 說明（[legacy migration](https://github.com/WOOWTECH/Woow_ha_mcp_addons/blob/claude-delivery/docs/operations/legacy-migration.md)）。**風險：網址＝完整後端權限**；後端錯誤回傳原始訊息（可能含後端內部資訊，add-on 持有的憑證會換成 `[REDACTED]`）。後端帳號權限要設對，只保留需要的工具與寫入（見 [寫入預設開啟](https://github.com/WOOWTECH/Woow_ha_mcp_addons/blob/claude-delivery/docs/operations/guide.md#寫入預設開啟)）。
