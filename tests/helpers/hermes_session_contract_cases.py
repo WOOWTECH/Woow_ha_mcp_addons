@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from http.cookies import SimpleCookie
 
 import httpx
 import pytest
@@ -357,7 +358,7 @@ async def test_nonmutating_401_still_refreshes_cookie_at_most_once(second_status
 
     async def refresh():
         refreshes.append(True)
-        return "owned-refreshed-cookie"
+        return httpx.Cookies({"hermes_session_at": '"owned-refreshed-cookie"'})
 
     async with hermes._relogin_on_401(
         httpx.AsyncClient(
@@ -369,3 +370,59 @@ async def test_nonmutating_401_still_refreshes_cookie_at_most_once(second_status
     assert response.status_code == second_status
     assert len(cookies) == 2 and len(refreshes) == 1
     assert cookies[-1] == 'hermes_session_at="owned-refreshed-cookie"'
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("prefix, scheme, cookie_path, login_ok, expected_reads, ok", [
+    ("", "https", "/", True, 2, True),
+    ("/dashboard", "https", "/dashboard", True, 2, True),
+    ("", "http", "/", True, 2, True),
+    ("/dashboard", "https", "/dashboard/auth", True, 2, False),
+    ("", "https", "/", False, 0, False),
+])
+async def test_dashboard_login_preserves_issued_scope(monkeypatch, prefix, scheme, cookie_path, login_ok, expected_reads, ok):
+    from backend_policy import CheckedAsyncClient
+
+    base = f"{scheme}://fixture.invalid{prefix}"
+    name_prefix = ("__Secure-" if prefix else "__Host-") if scheme == "https" else ""
+    name = f"{name_prefix}hermes_session_at"
+    reads = []
+    logins = []
+    monkeypatch.setenv("HERMES_DASHBOARD_URL", base)
+    monkeypatch.setenv("HERMES_DASHBOARD_USERNAME", "fixture")
+    monkeypatch.setenv("HERMES_DASHBOARD_PASSWORD", "synthetic")
+    monkeypatch.setattr(hermes, "_cookie_cache", {})
+    monkeypatch.setattr(hermes, "_login_locks", {})
+
+    def respond(request):
+        assert request.url.host == "fixture.invalid"
+        assert request.url.path.startswith(prefix + "/")
+        path = request.url.path[len(prefix):]
+        if path == "/auth/password-login":
+            logins.append(path)
+            secure = "; Secure" if scheme == "https" else ""
+            return httpx.Response(200, json={"ok": login_ok}, headers={
+                "Set-Cookie": f"{name}=synthetic; Path={cookie_path}{secure}",
+            })
+        reads.append(path)
+        sent = SimpleCookie(request.headers.get("cookie", ""))
+        if name not in sent or sent[name].value != "synthetic":
+            return httpx.Response(401, json={"detail": "no session"})
+        return httpx.Response(200, json={
+            "/api/sessions": {"sessions": [{"id": SID}]},
+            "/api/cron/jobs": [{"id": "fixture-job", "enabled": True}],
+        }[path])
+
+    monkeypatch.setattr(hermes, "async_client", lambda **kwargs: CheckedAsyncClient(
+        transport=httpx.MockTransport(respond), trust_env=False, **kwargs,
+    ))
+    async with Client(hermes.mcp, mode="legacy") as client:
+        sessions = await client.call_tool("hermes_session", {"action": "list"})
+        assert sessions.is_error is not ok
+        if ok:
+            jobs = await client.call_tool("hermes_cron", {"action": "list"})
+            assert not jobs.is_error
+            assert json.loads(sessions.content[0].text)["sessions"][0]["id"] == SID
+            assert json.loads(jobs.content[0].text)["jobs"][0]["id"] == "fixture-job"
+    assert len(reads) == expected_reads
+    assert len(logins) == (2 if expected_reads and not ok else 1)

@@ -251,10 +251,10 @@ async def test_real_hermes_child_reports_status_without_reflecting_rejected_body
         def do_POST(self):
             self.rfile.read(int(self.headers['Content-Length']))
             self.send_response(200)
-            self.send_header('Set-Cookie', 'hermes_session_at=session-cookie-0815')
-            self.send_header('Content-Length', '2')
+            self.send_header('Set-Cookie', 'hermes_session_at=session-cookie-0815; Path=/')
+            self.send_header('Content-Length', '11')
             self.end_headers()
-            self.wfile.write(b'{}')
+            self.wfile.write(b'{"ok":true}')
 
         def do_GET(self):
             self.reply({'detail': 'gateway state not ready for this request'}, 422)

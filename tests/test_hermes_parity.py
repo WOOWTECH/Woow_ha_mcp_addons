@@ -38,10 +38,10 @@ def backend(state):
             state['requests'].append((self.path, body))
             if self.path == '/auth/password-login':
                 self.send_response(200)
-                self.send_header('Set-Cookie', 'hermes_session_at=parity-cookie')
-                self.send_header('Content-Length', '2')
+                self.send_header('Set-Cookie', 'hermes_session_at=parity-cookie; Path=/')
+                self.send_header('Content-Length', '11')
                 self.end_headers()
-                self.wfile.write(b'{}')
+                self.wfile.write(b'{"ok":true}')
                 return
             if self.path == '/api/model/set':
                 if not body.get('confirm_expensive_model'):

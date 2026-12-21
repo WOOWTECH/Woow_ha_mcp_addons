@@ -34,8 +34,12 @@ CURRENT_POST_SOURCE_BYTES = {
         'emqx', '89c6f167d6b9487a2ae6373ab498dd9eef9911895effe9e6d7c0c61c9ac4841d'),
     # HM-33: hermes_cron's description gains PaaS #156's two sentences (text only); its input and output schemas and
     # its handler do not change.
+    # 2026-12-21 (woow-mcp-server #165, f8ef747a): the Dashboard login keeps the HTTPX cookie jar it was issued
+    # (__Host-/__Secure- session cookie name, domain and path), requires {"ok": true} and a live session cookie, and
+    # _dashboard_client takes httpx.Cookies; hermes_session's project read requires a sessions list. Private helpers
+    # only: no tool, docstring, input or output schema change (docs/tool-surface.json changes only this digest).
     'apps/hermes/vendor/hermes_mcp_server/server.py': (
-        'hermes', 'e21dbca5507b03a5c124fc238020c308dabaf2c826b5ecfecff0f125c74f38b0'),
+        'hermes', '9d2670fca1fb551fc62524543a01b0f24c22d6c68b30434cdd8319abe5244cd6'),
     # HM-32: the EMQX client asks for no idle backend connection (PaaS #135); no tool, schema or handler change.
     'apps/emqx/vendor/emqx_mcp_server/lifespan.py': (
         'emqx', 'acf72dc8655d6b702a600e4e936b4bfddfdb137824747de91022085f21e9d44b'),

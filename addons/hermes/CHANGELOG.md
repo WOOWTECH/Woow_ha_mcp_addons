@@ -1,3 +1,7 @@
+## Unreleased
+
+- Fix Dashboard v0.23.6 over HTTPS. Keep the server-issued session cookie name and scope, verify password-login acknowledgement, and reject session responses missing the sessions list.
+
 ## 0.5.0 — multiple profiles
 
 - Main reason for this release: multiple profiles are switched on for this add-on (train B, with n8n and Headscale; Odoo was first, then EMQX, LiteLLM and Nextcloud). Beside the default profile (the settings and token you have today), a Home Assistant administrator can add up to three more profiles in the admin panel (fewer when memory or open files are short: adding one then answers HTTP 409). Each profile has its own Hermes connection (Gateway URL and API key, and optionally the Dashboard URL, user and password), its own MCP token with its own two connection URLs, its own tool policy and its own Hermes MCP child (its own port, environment and working directory), and only the token of a request decides its profile. Profiles are not tenants: every child runs as the same user, so one compromised child controls the whole add-on and every profile (see DOCS). Back up the add-on before updating: Home Assistant cannot install an older version over this one, and going back means restoring that backup.

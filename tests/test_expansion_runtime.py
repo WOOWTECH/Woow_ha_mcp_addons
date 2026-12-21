@@ -175,7 +175,7 @@ def fake_api(*, major=18, allow_write=True):
                     content_type = 'text/xml'
                 else:
                     body = json.loads(raw) if raw else {}
-                    if path == '/auth/password-login': value = {}
+                    if path == '/auth/password-login': value = {'ok': True}
                     elif path == '/mcp/auth/validate': value = {'success': True, 'data': {'valid': True, 'user_id': 7}}
                     elif path == '/mcp/models': value = {'success': True, 'data': {'models': [{'model': 'res.partner', 'name': 'Contacts'}]}}
                     elif path == '/mcp/models/res.partner/access': value = {'success': True, 'data': {'model': 'res.partner', 'enabled': True, 'operations': {op: (True if op == 'read' else allow_write) for op in ('read', 'create', 'write', 'unlink')}}}

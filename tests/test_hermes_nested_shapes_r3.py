@@ -56,10 +56,10 @@ async def test_nested_read_shape_is_fixed_and_does_not_echo_private_fields(
             assert self.path.endswith("/auth/password-login")
             events.append("login")
             self.send_response(200)
-            self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie")
-            self.send_header("Content-Length", "2")
+            self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie; Path=/")
+            self.send_header("Content-Length", '11')
             self.end_headers()
-            self.wfile.write(b"{}")
+            self.wfile.write(b'{"ok":true}')
 
         def do_GET(self):
             assert self.path == path
@@ -87,10 +87,10 @@ async def test_cron_create_never_retries_and_marks_unconfirmed_result(tmp_path, 
             if self.path.endswith("/auth/password-login"):
                 events.append("login")
                 self.send_response(200)
-                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie")
-                self.send_header("Content-Length", "2")
+                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie; Path=/")
+                self.send_header("Content-Length", '11')
                 self.end_headers()
-                self.wfile.write(b"{}")
+                self.wfile.write(b'{"ok":true}')
                 return
             assert self.path == "/api/cron/jobs"
             events.append("create")
@@ -119,10 +119,10 @@ async def test_cron_create_disconnect_after_accept_is_unknown_without_retry(tmp_
             if self.path.endswith("/auth/password-login"):
                 events.append("login")
                 self.send_response(200)
-                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie")
-                self.send_header("Content-Length", "2")
+                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie; Path=/")
+                self.send_header("Content-Length", '11')
                 self.end_headers()
-                self.wfile.write(b"{}")
+                self.wfile.write(b'{"ok":true}')
                 return
             assert self.path == "/api/cron/jobs"
             events.append("create")
@@ -168,10 +168,10 @@ async def test_valid_dashboard_shapes_keep_success_projection(
             if self.path.endswith("/auth/password-login"):
                 events.append("login")
                 self.send_response(200)
-                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie")
-                self.send_header("Content-Length", "2")
+                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie; Path=/")
+                self.send_header("Content-Length", '11')
                 self.end_headers()
-                self.wfile.write(b"{}")
+                self.wfile.write(b'{"ok":true}')
                 return
             assert method == "POST" and self.path == path
             events.append("write")
