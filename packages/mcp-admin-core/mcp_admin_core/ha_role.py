@@ -41,17 +41,28 @@ _URL = "ws://supervisor/core/websocket"
 # 2026.11.2; the 11.2...11.3 comparison changes one file under a contract path, components/auth/indieauth.py (the login
 # flow's client_id page fetch gets header-size limits), which is not on the config/auth/list path; core_config.py only
 # reorders the time zone check. Supervisor 2026.11.0, the stable channel's, ships the same api/proxy.py (blob cab849dc).
+# Core 2026.12.0 (tag commit 75741423), 2026.12.1 (75c9cebd), 2026.12.2 (9bb855bb) and 2026.12.3 (88cf139e), reviewed
+# 2026-12-22 as a new month: 14 of the 25 contract/adjacent files changed between 11.3 and 12.0, every hunk read.
+# config/auth.py only catches a ValueError in config/auth/update; websocket_list (require_admin, async_get_users),
+# _user_info, decorators.py, messages.py, auth/models.py (User.is_admin), auth/permissions and auth/const.py are
+# unchanged. The new long-lived access token usage log (auth/__init__.py, auth_store.py, called from websocket_api/auth.py
+# and http/auth.py) returns early for every other token type and changes no frame. The generic supervisor/api command now
+# requires an administrator. 12.1 only changes helpers/json.py's unserializable-path finder (json_bytes untouched); 12.2
+# and 12.3 change none of the 25 files. Supervisor 2026.12.4, the stable channel's, ships api/proxy.py blob 993deb2b
+# (2026.11.1: 0c8dad99): the auth_required/auth_ok frames, the token check on TCP and the message filter are unchanged; an
+# app can opt out of the proxy (homeassistant_api_proxy, default true) and the per-app Core session stays off until a
+# Core binds per-app sockets (CORE_APP_SOCKET_MIN_VERSION is a placeholder; no 2026.12 Core binds them).
 # Any other advertised version, including pre-releases, denies until reviewed and added, except a later patch release of
 # a month listed here (_later_patch): the owner's decision of 2026-11-25, docs/ha-role-core-contract.md.
 _HA_VERSIONS = frozenset({"2026.7.2", "2026.7.3", "2026.7.4", "2026.8.0", "2026.8.1", "2026.8.2", "2026.8.3",
                           "2026.9.0", "2026.9.1", "2026.9.2", "2026.9.3", "2026.9.4", "2026.10.0",
                           "2026.10.1", "2026.10.2", "2026.10.3", "2026.10.4", "2026.11.0", "2026.11.1",
-                          "2026.11.2", "2026.11.3"})
+                          "2026.11.2", "2026.11.3", "2026.12.0", "2026.12.1", "2026.12.2", "2026.12.3"})
 _QUERY_SECONDS = 2.25  # plus <= .2s cleanup, below the gateway's 3s guard
 _MAX_RESPONSE = 1024 * 1024
 _MAX_CONCURRENT = 8
 # An unreviewed version is shown to the administrator and written to the add-on log only in the form of a Core release
-# or pre-release (2026.12.0, 2026.11.0b1, 2026.11.0.dev0); any other advertised string is reported as unrecognized and
+# or pre-release (2027.1.0, 2026.12.0b1, 2026.12.0.dev0); any other advertised string is reported as unrecognized and
 # never echoed. At most this many distinct versions are logged per process (each once).
 _SHOWN_VERSION = re.compile(r"[0-9]{4}\.[0-9]{1,2}\.[0-9]{1,3}(?:(?:a|b|rc)[0-9]{1,3}|\.dev[0-9]{1,14})?")
 _MAX_REPORTED = 32
@@ -132,7 +143,7 @@ def shown_version(value):
 
 def _later_patch(version):
     """True for a release of a month this list reviewed whose patch is above every reviewed patch of that month
-    (2026.11.4 once 2026.11.3 is listed): the owner's rule of 2026-11-25, accepted without a review of its own. False
+    (2026.12.4 once 2026.12.3 is listed): the owner's rule of 2026-11-25, accepted without a review of its own. False
     for a month that is not listed (the first release of the next month included), a patch that is not above the
     month's last reviewed one (2026.7.0 and 2026.7.1 before the first reviewed 2026.7.2) and every string that is not
     exactly year.month.patch. version is a str (_auth_message checks it first)."""
