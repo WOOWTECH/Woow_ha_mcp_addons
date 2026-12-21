@@ -128,7 +128,7 @@ async def test_failclosed_result_schema(monkeypatch, response):
     ("first", {"type": "auth_required", "ha_version": 2026}),
     ("first", {"type": "auth_required", "ha_version": "unreviewed-version"}),
     ("first", {"type": "auth_required", "ha_version": "2026.7.1"}),
-    ("first", {"type": "auth_required", "ha_version": "2026.12.0"}),
+    ("first", {"type": "auth_required", "ha_version": "2027.1.0"}),
     ("first", {"type": "auth_required", "ha_version": "2026.9.4 "}),
     ("first", {"type": "auth_required", "ha_version": ["2026.7.2"]}),
     ("first", {"type": "auth_required", "ha_version": {"v": "2026.7.2"}}),
@@ -171,11 +171,11 @@ NEAR_MISSES = ["2026.7.0", "2026.09.4", "2026.9.04", "02026.9.4", "2026.9.0b9",
                "2026.10.1.0", "2026.10.1 ", " 2026.10.1",
                # next after the 2026-10-27 review (2026.10.2-2026.10.4 added): betas, other formats
                "2026.10.4b0", "2026.10.4.0", "2026.10.04", "2026.10.4 ", " 2026.10.4",
-               "2026.11.0b0", "2026.11.0.dev0", "2026.11.1rc1", "2026.11.2rc1", "2026.12.0",
+               "2026.11.0b0", "2026.11.0.dev0", "2026.11.1rc1", "2026.11.2rc1",
                # 2026-11-25: 2026.11.3 reviewed, later patch releases of a reviewed month accepted by rule. Still refused:
                # a month that is not reviewed (the first release of the next month included), a patch before the first
                # reviewed one of its month, and any other form of the string
-               "2026.12.1", "2026.6.9", "2026.6.0", "2027.1.0", "2025.11.4", "2026.1.0", "2026.13.0", "2026.0.1", "2026.7.1",
+               "2026.6.9", "2026.6.0", "2027.1.0", "2025.11.4", "2026.1.0", "2026.13.0", "2026.0.1", "2026.7.1",
                "2026.11.3b0", "2026.11.4b0", "2026.11.4b1", "2026.11.4rc1", "2026.11.4.dev0", "2026.11.4.0", "2026.11.4-1",
                "2026.11.4+1", "2026.11.4_1", "2026.12.0b0", "2026.12.0rc1", "2026.12.0.dev20261125",
                "2026.09.5", "2026.9.05", "2026.11.04", "2026.11.00", "2026.011.4", "02026.11.4", "20260.11.4", "2026.11",
@@ -184,12 +184,17 @@ NEAR_MISSES = ["2026.7.0", "2026.09.4", "2026.9.04", "02026.9.4", "2026.9.0b9",
                "2026.11.4\u200b", "v2026.11.4", "V2026.11.4", "2026.11.4,2026.11.5", "2026.11.4;", "2026.11.4/", "2026.11.4%20",
                "２０２６.１１.４", "2026.11.٤", "٢٠٢٦.11.4", "2026.١١.4", "2026.11.4 (patch)", "HomeAssistant 2026.11.4",
                "2026\uff0e11\uff0e4", "2026\u202411\u20244", "2026.11.4\u2028", "2026.11.4\r\n", "2026.11.4" + " " * 2000,
-               "2026.11." + "9" * 5000, "2026." + "1" * 4000 + ".4"]
+               "2026.11." + "9" * 5000, "2026." + "1" * 4000 + ".4",
+               # 2026-12-22: 2026.12.0-2026.12.3 reviewed (2026.12.0 and 2026.12.1 left this list). Still refused: the next
+               # month (2027.1.0 and its patches), 2026.12's pre-releases and every other form of a 2026.12 string
+               "2027.1.1", "2027.1.0b0", "2027.1.0rc1", "2027.1.0.dev20261222", "2027.01.0", "2027.1.00", "2027.2.0",
+               "2026.12.3b0", "2026.12.4b0", "2026.12.4rc1", "2026.12.4.dev0", "2026.12.4.0", "2026.12.04", "2026.12.03",
+               "2026.012.4", "2026.12.4 ", " 2026.12.4", "2026.12.4\n", "v2026.12.4", "2026.12.1000", "2026.12.٤"]
 
 # A later patch release of a reviewed month (every month in _HA_VERSIONS, above the newest reviewed patch of that month):
 # accepted by rule without a review of its own.
 LATER_PATCHES = ["2026.7.5", "2026.7.99", "2026.8.4", "2026.9.5", "2026.10.5", "2026.10.10", "2026.10.40", "2026.11.4",
-                 "2026.11.9", "2026.11.10", "2026.11.999"]
+                 "2026.11.9", "2026.11.10", "2026.11.999", "2026.12.4", "2026.12.5", "2026.12.10", "2026.12.999"]
 
 
 @pytest.mark.parametrize("version", NEAR_MISSES)
@@ -231,7 +236,8 @@ def test_the_reviewed_versions_are_exactly_these():
     assert ha_role._HA_VERSIONS == {"2026.7.2", "2026.7.3", "2026.7.4", "2026.8.0", "2026.8.1", "2026.8.2", "2026.8.3",
                                     "2026.9.0", "2026.9.1", "2026.9.2", "2026.9.3", "2026.9.4", "2026.10.0",
                                     "2026.10.1", "2026.10.2", "2026.10.3", "2026.10.4",
-                                    "2026.11.0", "2026.11.1", "2026.11.2", "2026.11.3"}
+                                    "2026.11.0", "2026.11.1", "2026.11.2", "2026.11.3",
+                                    "2026.12.0", "2026.12.1", "2026.12.2", "2026.12.3"}
 
 
 @pytest.mark.parametrize("version", ["2026.10.2", "2026.10.3", "2026.10.4"])
@@ -256,9 +262,28 @@ async def test_core_2026_11_releases_keep_fresh_admin_check(monkeypatch, version
         assert await verify("human") is False
 
 
+@pytest.mark.parametrize("version", ["2026.12.0", "2026.12.1", "2026.12.2", "2026.12.3"])
+async def test_core_2026_12_releases_keep_fresh_admin_check(monkeypatch, version):
+    # Reviewed 2026-12-22 (docs/ha-role-core-contract.md): config/auth/list, require_admin, _user_info, User.is_admin and
+    # the result envelope are unchanged; the machine token is sent after the version check and the role is still checked
+    # on a fresh connection for every decision.
+    hello, ok = {"type": "auth_required", "ha_version": version}, {"type": "auth_ok", "ha_version": version}
+    async with owned_provider(monkeypatch, first=hello, auth=ok) as (verify, seen, _):
+        assert await verify("human") is True
+        assert seen["frames"] == [{"type": "auth", "access_token": DUMMY}, {"id": 1, "type": "config/auth/list"}]
+        for refused in (user(group_ids=[]), user(is_active=False), user(system_generated=True), user(id="other-admin")):
+            seen["response"] = result([refused])
+            assert await verify("human") is False
+        seen["response"] = result([user(is_owner=True, group_ids=[])])  # the owner is an administrator
+        assert await verify("human") is True
+        assert seen["connections"] == 6
+
+
 # Shown to the administrator by their own form (shown_version): a new month, a patch before the first reviewed one of its
-# month, and pre-releases. (2026.10.5 and 2026.11.3 left this list on 2026-11-25: a later patch, and a reviewed release.)
-UNREVIEWED = ["2026.12.0", "2026.6.9", "2026.7.1", "2026.11.0b0", "2026.11.0rc1", "2026.11.0.dev20261027", "2027.1.0"]
+# month, and pre-releases. (2026.10.5 and 2026.11.3 left this list on 2026-11-25: a later patch, and a reviewed release;
+# 2026.12.0 left it on 2026-12-22, reviewed: the new month's example is now 2027.1.0.)
+UNREVIEWED = ["2027.1.0", "2026.6.9", "2026.7.1", "2026.11.0b0", "2026.11.0rc1", "2026.11.0.dev20261027", "2026.12.0b0",
+              "2027.1.0b0", "2027.1.1"]
 
 
 @pytest.mark.parametrize("version", UNREVIEWED)
@@ -274,7 +299,7 @@ async def test_an_unreviewed_core_version_denies_with_its_reason_and_one_log_lin
     lines = [line for line in err.splitlines() if line]
     assert len(lines) == 1, err  # one add-on log line per version and process
     assert lines[0].startswith(f"management: Home Assistant Core {version} has not been reviewed")
-    assert "(reviewed: 2026.7.2 to 2026.11.3)" in lines[0] and "MCP endpoints do not use this check." in lines[0]
+    assert "(reviewed: 2026.7.2 to 2026.12.3)" in lines[0] and "MCP endpoints do not use this check." in lines[0]
     # What would have been accepted without a review is said too, so the administrator can tell why this one was not.
     assert "only a later patch release of a reviewed month is accepted without a review" in lines[0]
     assert DUMMY not in err
@@ -323,9 +348,9 @@ async def test_a_later_patch_release_sends_the_token_and_still_checks_the_role(m
 
 
 @pytest.mark.parametrize("first,second", [
-    ("2026.11.4", "2026.11.5"), ("2026.11.4", "2026.11.3"), ("2026.11.3", "2026.11.4"), ("2026.11.4", "2026.12.0"),
+    ("2026.11.4", "2026.11.5"), ("2026.11.4", "2026.11.3"), ("2026.11.3", "2026.11.4"), ("2026.11.4", "2027.1.0"),
     ("2026.11.4", "2026.11.4 "), ("2026.11.4", "2026.11.04"), ("2026.7.5", "2026.7.6"), ("2026.11.4", "2026.7.2"),
-    ("2026.11.4", "2026.11.4b0"),
+    ("2026.11.4", "2026.11.4b0"), ("2026.12.4", "2026.12.5"), ("2026.12.4", "2026.12.3"), ("2026.12.3", "2027.1.0"),
 ])
 async def test_a_later_patch_release_must_be_the_same_in_both_frames(monkeypatch, first, second):
     # As for a reviewed release: auth_required and auth_ok agree (a difference only happens in an update race), else deny.
@@ -350,7 +375,7 @@ def test_exactly_the_reviewed_versions_and_the_later_patches_of_reviewed_months_
     for version in ha_role._HA_VERSIONS:
         year, month, patch = map(int, version.split("."))
         newest[(year, month)] = max(patch, newest.get((year, month), -1))
-    assert newest == {(2026, 7): 4, (2026, 8): 3, (2026, 9): 4, (2026, 10): 4, (2026, 11): 3}
+    assert newest == {(2026, 7): 4, (2026, 8): 3, (2026, 9): 4, (2026, 10): 4, (2026, 11): 3, (2026, 12): 3}
     expected = set(ha_role._HA_VERSIONS)
     for (year, month), top in newest.items():
         expected |= {f"{year}.{month}.{patch}" for patch in range(top + 1, 130)}
@@ -362,11 +387,11 @@ def test_exactly_the_reviewed_versions_and_the_later_patches_of_reviewed_months_
 
 def test_the_rule_table_is_computed_from_the_reviewed_list_and_cannot_be_changed_at_run_time():
     assert dict(ha_role._REVIEWED_MONTHS) == {(2026, 7): (2, 4), (2026, 8): (0, 3), (2026, 9): (0, 4), (2026, 10): (0, 4),
-                                              (2026, 11): (0, 3)}
+                                              (2026, 11): (0, 3), (2026, 12): (0, 3)}
     with pytest.raises(TypeError):
-        ha_role._REVIEWED_MONTHS[(2026, 12)] = (0, 0)
+        ha_role._REVIEWED_MONTHS[(2027, 1)] = (0, 0)
     with pytest.raises(AttributeError):
-        ha_role._HA_VERSIONS.add("2026.12.0")
+        ha_role._HA_VERSIONS.add("2027.1.0")
 
 
 def test_the_rule_needs_a_patch_above_the_newest_reviewed_one_of_its_month():
@@ -374,6 +399,7 @@ def test_the_rule_needs_a_patch_above_the_newest_reviewed_one_of_its_month():
     # (an equivalent mutation there): pin it on the function itself (independent review 2026-11-25, S3). The newest reviewed
     # patch of a month is listed, not a "later" patch; the next one is.
     assert ha_role._later_patch("2026.11.3") is False and ha_role._later_patch("2026.7.4") is False
+    assert ha_role._later_patch("2026.12.3") is False and ha_role._later_patch("2026.12.4") is True
     assert ha_role._REVIEWED_MONTHS
     for (year, month), (first, last) in ha_role._REVIEWED_MONTHS.items():
         assert ha_role._later_patch(f"{year}.{month}.{last}") is False
@@ -391,7 +417,7 @@ def test_every_reviewed_version_has_the_year_month_patch_form():
 
 @pytest.mark.parametrize("version,month,span", [
     ("2026.11.4", "2026.11", "2026.11.0 to 2026.11.3"), ("2026.7.5", "2026.7", "2026.7.2 to 2026.7.4"),
-    ("2026.10.40", "2026.10", "2026.10.0 to 2026.10.4"),
+    ("2026.10.40", "2026.10", "2026.10.0 to 2026.10.4"), ("2026.12.4", "2026.12", "2026.12.0 to 2026.12.3"),
 ])
 async def test_a_later_patch_release_is_logged_once_per_version_and_process(monkeypatch, capsys, version, month, span):
     hello, ok = {"type": "auth_required", "ha_version": version}, {"type": "auth_ok", "ha_version": version}
@@ -425,9 +451,9 @@ def test_the_later_patch_log_is_bounded_per_process_and_apart_from_the_refusal_l
         verify._report_later_patch(f"2026.7.{patch}")
     assert len(capsys.readouterr().err.splitlines()) == ha_role._MAX_REPORTED
     # Its budget is spent, but a refusal is still explained once (the two kinds of line are counted apart).
-    verify._report_unreviewed("2026.12.0")
-    verify._report_unreviewed("2026.12.0")
-    assert capsys.readouterr().err.count("Home Assistant Core 2026.12.0 has not been reviewed") == 1
+    verify._report_unreviewed("2027.1.0")
+    verify._report_unreviewed("2027.1.0")
+    assert capsys.readouterr().err.count("Home Assistant Core 2027.1.0 has not been reviewed") == 1
 
 
 async def test_the_panel_follows_core_to_a_later_patch_release_and_stops_at_a_new_month(tmp_path, monkeypatch, capsys):
@@ -437,15 +463,15 @@ async def test_the_panel_follows_core_to_a_later_patch_release_and_stops_at_a_ne
             assert (await panel.get("/api/bootstrap", headers=IDENTITY)).status_code == 200
             hello["ha_version"] = ok["ha_version"] = "2026.11.4"  # Core updated to a later patch release
             assert (await panel.get("/api/bootstrap", headers=IDENTITY)).status_code == 200
-            hello["ha_version"] = ok["ha_version"] = "2026.12.0"  # Core updated to the first release of the next month
+            hello["ha_version"] = ok["ha_version"] = "2027.1.0"  # Core updated to the first release of an unreviewed month
             denied = await panel.get("/api/bootstrap", headers=IDENTITY)
             assert denied.status_code == 403
-            assert denied.json() == {"error": "request denied", "detail": {"code": "core_version_unreviewed", "ha_version": "2026.12.0"}}
+            assert denied.json() == {"error": "request denied", "detail": {"code": "core_version_unreviewed", "ha_version": "2027.1.0"}}
             hello["ha_version"] = ok["ha_version"] = "2026.11.4"
             seen["response"] = result([user(group_ids=[])])  # a later patch release does not make a non-administrator one
             plain = await panel.get("/api/bootstrap", headers=IDENTITY)
             assert plain.status_code == 403 and plain.json() == {"error": "request denied"}
-            assert seen["frames"].count({"type": "auth", "access_token": DUMMY}) == 3  # 11.3, 11.4 and 11.4 again; never 12.0
+            assert seen["frames"].count({"type": "auth", "access_token": DUMMY}) == 3  # 11.3, 11.4 and 11.4 again; never 2027.1.0
     err = capsys.readouterr().err
     assert err.count("is accepted as a later patch release") == 1 and err.count("has not been reviewed") == 1
 
@@ -492,9 +518,9 @@ async def test_on_an_unreviewed_core_mcp_serves_and_only_the_panel_refuses_with_
             assert bootstrap.status_code == 200  # a reviewed Core: the panel works
             headers = {**IDENTITY, "X-CSRF-Token": bootstrap.json()["csrf"]}
             # Core is updated to a release this add-on has not reviewed (the frames are read per connection).
-            hello["ha_version"] = ok["ha_version"] = "2026.12.0"
+            hello["ha_version"] = ok["ha_version"] = "2027.1.0"
             token, before = store.load().token, store.path.read_bytes()
-            reason = {"error": "request denied", "detail": {"code": "core_version_unreviewed", "ha_version": "2026.12.0"}}
+            reason = {"error": "request denied", "detail": {"code": "core_version_unreviewed", "ha_version": "2027.1.0"}}
             policy = {"writes_enabled": False, "disabled": ["hermes_inspect"], "enabled_write_tools": []}
             for method, path, payload in [("GET", "/api/bootstrap", None), ("PUT", "/api/policy", policy),
                                           ("POST", "/api/token/reveal", None), ("POST", "/api/token/rotate", None),
@@ -505,7 +531,7 @@ async def test_on_an_unreviewed_core_mcp_serves_and_only_the_panel_refuses_with_
             assert store.path.read_bytes() == before  # no setting changed
             page = await panel.get("/", headers=IDENTITY)
             assert page.status_code == 403 and page.headers["content-type"].startswith("text/html")
-            assert "<h1>這個 HA Core 版本尚未審核：2026.12.0</h1>" in page.text and "照常服務" in page.text
+            assert "<h1>這個 HA Core 版本尚未審核：2027.1.0</h1>" in page.text and "照常服務" in page.text
             assert not any(tag in page.text for tag in ("<script", "<style", "<link", "<form", " style="))
             assert "default-src 'self'" in page.headers["content-security-policy"]
             asset = await panel.get("/assets/app.js", headers=IDENTITY)
@@ -518,7 +544,7 @@ async def test_on_an_unreviewed_core_mcp_serves_and_only_the_panel_refuses_with_
             hello["ha_version"] = ok["ha_version"] = "2026.10.4"  # back on a reviewed Core: the panel works again
             assert (await panel.get("/api/bootstrap", headers=IDENTITY)).status_code == 200
     err = capsys.readouterr().err
-    assert err.count("has not been reviewed") == 1 and "Core 2026.12.0 " in err
+    assert err.count("has not been reviewed") == 1 and "Core 2027.1.0 " in err
     assert DUMMY not in err and token not in err
 
 
@@ -531,7 +557,7 @@ async def test_a_plain_denial_keeps_its_fixed_answer_and_page(tmp_path, monkeypa
 
 
 @pytest.mark.parametrize("version,heading", [
-    ("2026.12.0", "<h1>這個 HA Core 版本尚未審核：2026.12.0</h1>"),
+    ("2027.1.0", "<h1>這個 HA Core 版本尚未審核：2027.1.0</h1>"),
     (None, "<h1>這個 HA Core 版本尚未審核（Supervisor 回報的版本字串無法辨識）</h1>"),
     ('<img src=x onerror="1">', "<h1>這個 HA Core 版本尚未審核：&lt;img src=x onerror=&quot;1&quot;&gt;</h1>"),
 ])
