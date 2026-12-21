@@ -59,7 +59,7 @@
 |---|---|---|---|---|---|
 | Odoo | 0.5.2（2026-11-25 維修版；0.5.1 是 2026-11-24 上架的多帳號首發，0.5.0 已推 GHCR 但從未上架；0.4.14 是 #119 `53ffe61`） | 維修版升版 commit（合併後補） | 尚未建置（`release.yaml` 待負責人批准） | 2（A12、A13；A10、A11 已寫進 0.5.2） | 無 |
 | n8n | 0.5.0（火車 B 升版，2026-11-25 準備；0.4.15 是維修版，0.4.14 是 #119 `53ffe61`） | 火車 B 的升版 commit（合併後補） | 尚未建置（`release.yaml` 待負責人批准） | 1（A13；A8、A9、A11、A12、第 7 節與 n8n 自己的項目已寫進 0.5.0） | 無（下一版要補 n8n 認證被拒退避，還沒合併：第 3.2、6 節） |
-| Hermes | 0.5.1（2026-12-21 準備，PR #146 的 Dashboard HTTPS 修正；0.5.0 是火車 B，PR #140 合併 `49bc4b7`，映像來源 `22705ce`） | 0.5.1 的升版 commit（合併後補） | 尚未建置（`release.yaml` 待負責人批准） | 0（A12 已寫進 0.5.0；A13～A16 與 H6 已寫進 0.5.1） | 無 |
+| Hermes | 0.5.1（2026-12-21 準備，PR #146 的 Dashboard HTTPS 修正；0.5.0 是火車 B，PR #140 合併 `49bc4b7`，映像來源 `22705ce`） | 0.5.1 的升版 commit（合併後補） | 尚未建置（`release.yaml` 待負責人批准） | 0（A12 已寫進 0.5.0；A13～A17 與 H6 已寫進 0.5.1） | 無 |
 | EMQX | 0.5.1（2026-11-25 維修版；0.5.0 是火車 A，2026-11-24 發佈到 GHCR、#136 合併） | 維修版升版 commit | 尚未建置（同上） | 2（A12、A13；A10、A11、E4 已寫進 0.5.1） | 無 |
 | LiteLLM | 0.5.1（同上） | 同上 | 尚未建置（同上） | 2（A12、A13；A10、A11 已寫進 0.5.1） | 無 |
 | Nextcloud | 0.5.1（同上） | 同上 | 尚未建置（同上） | 2（A12、A13；A10、A11 已寫進 0.5.1） | 無 |
@@ -97,7 +97,7 @@ A8～A11 適用的產品都寫進 CHANGELOG 了，照檔頭「怎麼更新」第
   （維修版分支，DQ-35）。原來的句子、看得到的變化與出處見 `3bcfa1f` 的本檔。n8n、Hermes、Headscale 的 A8、A9 照原來的建議句寫，A8 另外補上「上一版留下標記並一直保留、這一版才讀它並刪掉」與 log 開頭的文字，
   和 0.4.14 的 A3 那句（「之後的版本會讀並刪掉它」）對得起來。
 - 維修版寫 CHANGELOG 時，對 n8n、Hermes、Headscale 核對了 `24de6ec`（0.4.14／0.4.19 映像的來源）到 `092b1b5` 之間動到共用執行期程式的 53 個非合併 commit（`packages/mcp-admin-core`、`packages/mcp-admin-ui/src`、`apps/runtime`、`apps/<產品>`；`packaging/entrypoint.py`、`management_launcher.py` 沒有動；分屬 #108、#112、#116、#137 與 #136）：開關關時看得到的變化只有 A8、A9；其餘都在開關後面、只對 Odoo 或火車 A 的產品起作用，或預設值與以前相同（連線池參數、選用的 `WOOW_CAPACITY_METRICS` 診斷）。唯一的邊界是 `gateway.py` 的 owner-defaults 提示動作（`owner-defaults/restore`、`dismiss`）：回應的 `configuration` 改在子程式重啟之後才重算（`cb94cf0`，火車 A 的 Nextcloud）；n8n、Hermes 這條路不重啟子程式，回應相同，Headscale 沒有舊版狀態（`owner_defaults.apply_legacy_upgrade` 對它直接拒絕），不會有這個提示，所以沒有寫進 CHANGELOG。JSON 結構守門的掃描換了寫法（HM-19c 的效能修正，#137），用 60,630 個輸入、7 組上限對照改寫前後，答案逐一相同。沒有漏掉的項目。
-- 之後不受開關管的共用變更照檔頭第 1 點加在這一節，從 A17 編起（A1～A16 已用在各 PR 與發版紀錄裡）。
+- 之後不受開關管的共用變更照檔頭第 1 點加在這一節，從 A18 編起（A1～A17 已用在各 PR 與發版紀錄裡）。
 
 - **A13　管理員驗證接受 HA Core 2026.12.0–2026.12.3（新月份的完整審查；分支 `fix/ha-role-core-2026-12`，PR #148，合併 commit `fab047f`；不受開關管）**
   - 看得到的變化：在 Core 2026.12.0、2026.12.1、2026.12.2、2026.12.3 上管理面板照常確認 HA 管理員（以前是新月份、不在自動放行之內：面板每個請求都回 403
@@ -141,6 +141,11 @@ A8～A11 適用的產品都寫進 CHANGELOG 了，照檔頭「怎麼更新」第
 - **A16　權杖歷史接受六位小數秒的時間（#144，`fd7f421`；不受開關管）**
   - 看得到的變化：權杖歷史的 `rotated_at` 可以是帶六位小數秒的 UTC 時間（PaaS 寫的格式），原樣保留與顯示；整秒的照舊。出處：`docs/provenance/paas-token-history-precision-candidate.md`。
   - 已發：Hermes 0.5.1。還沒寫：Odoo（草稿 PR #145 的 0.5.4 就是為了它）、n8n、EMQX、LiteLLM、Nextcloud、Headscale 的下一版。
+
+- **A17　執行期映像的 Debian 安全修補：util-linux、glibc、shadow（Hermes 0.5.1 發版分支 `release/hermes-0.5.1-20261222`，commit 合併後補；不受開關管）**
+  - 看得到的變化：每個產品的執行期映像（`os_security_upgrades`，9 個 `apps/*/Dockerfile` 都帶）改用 Debian security 快照 `20261215T201358Z`，多升 12 包：util-linux 的 8 包到 `2.38.1-5+deb12u4`（bsdutils `1:2.38.1-5+deb12u4`；CVE-2026-53613、CVE-2026-53615）、`libc6`／`libc-bin` 到 `2.36-9+deb12u15`（CVE-2026-136270）、`login`／`passwd` 到 `1:4.13.1+dfsg1-0+deb12u1`（CVE-2026-150246）；A14 的 9 包不變。起因是 Hermes 0.5.1 第一個 candidate（run 50914414177）停在 `cve-policy / cve-blocked`。出處：`docs/provenance/ha-os-security-20261222.md`。
+  - CHANGELOG 建議句：照 Hermes 0.5.1 的「More runtime image security updates」那句。
+  - 已發：Hermes 0.5.1（本片；尚未上架）。還沒寫：Odoo、n8n、EMQX、LiteLLM、Nextcloud、Headscale 的下一版，OpenDesign 的來源。
 
 ## 2. 0.4.13 這條線共通（B：Headscale 以外的 7 個產品）
 
@@ -193,7 +198,7 @@ B1（#81：管理員驗證接受 HA Core 2026.11.0、2026.11.1）與 B2（#77：
 
 - 上次發版：0.5.1（2026-12-21 準備，分支 `release/hermes-0.5.1-20261222`；升版 commit、PR 號與合併 commit 合併後補）。之前是 0.5.0（火車 B，PR #140 合併 `49bc4b7`，映像來源 `22705ce`）、0.4.15（2026-11-25 維修版，PR #138）與 0.4.14（同 Odoo）。
 - 0.5.1 寫進 CHANGELOG 的自身項目（照第 3 點刪除，記在這裡備查）：H6（PR #146）：Hermes Agent Dashboard v0.23.6 經 HTTPS 只認依請求命名的 `__Host-`／`__Secure-hermes_session_at`，子程式改成保留登入回應的 cookie jar 原樣送回、登入要 `{"ok": true}` 加上 session cookie、session 讀取要有 `sessions` 清單（woow-mcp-server #165，`f8ef747a`）；DOCS 加 `dashboard_url` 要用 Hermes 看到的 scheme。
-- 要寫：沒有。A13～A16 與 H6 已寫進 0.5.1；A8、A9、A11、A12、第 7 節（開通）與下面 Hermes 自己的項目已寫進 0.5.0；A1～A7、B1、H1 #85、H2 HM-33 #115 已寫進 0.4.14，A10 已寫進 0.4.15。
+- 要寫：沒有。A13～A17 與 H6 已寫進 0.5.1；A8、A9、A11、A12、第 7 節（開通）與下面 Hermes 自己的項目已寫進 0.5.0；A1～A7、B1、H1 #85、H2 HM-33 #115 已寫進 0.4.14，A10 已寫進 0.4.15。
 - 發版時另外驗：第 5 節；`docs/operations/release-decision-hermes-0.5.0.md` 的驗收計畫。HM-33 筆記交發版片定的兩件，0.4.14 這樣處理：`addons/hermes/README.md`、`DOCS.md` 沒補「Hermes Agent v0.17.0
   or v0.22.x」那句（這兩個檔沒有安裝前提的段落，HA 也沒在 v0.22.x 上實測；要補另開文件 PR）；trigger 會把停用的排程改回啟用寫在 H2 的 CHANGELOG 句子裡（Hermes 自己的行為，PaaS 在 Hermes Agent v0.22.5 量過），HA 沒有實測。
 - **（歷史，已寫進 0.5.0）開通 Hermes 的項目**：HM-24 筆記第 9 節的句子，照 2026-11-20 的定案改寫（換 Gateway 網址、Dashboard 網址或使用者，含補上或清空 Dashboard，保留 MCP 權杖，舊網址連到新後端；與 PaaS 一致），

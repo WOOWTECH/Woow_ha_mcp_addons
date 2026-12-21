@@ -1,6 +1,6 @@
 # Hermes 0.5.1（Dashboard v0.23.6 HTTPS 修正）發佈紀錄（草稿：映像尚未建置）
 
-狀態：**2026-12-21 草稿；2026-12-22 負責人已核准發版（見下），舊的 Odoo 0.5.4 run 已 Reject，HA Core 2026.12 審查（#148）已合併並併進本分支。還沒建置、沒有推 GHCR、沒有 HAOS 驗收；下面每個「待補」都要等實際執行後填。**
+狀態：**2026-12-21 草稿；2026-12-22 負責人已核准發版（見下），舊的 Odoo 0.5.4 run 已 Reject，HA Core 2026.12 審查（#148）已合併並併進本分支。2026-12-21 第一次 dispatch（run 50914414177，`source_sha` `64e6ae4`）在 candidate 的 CVE 政策停下（`cve-policy / cve-blocked`），已加 Debian 安全釘版修補（見「來源」與第 4、5 步），下一次 dispatch 用新的 head。還沒推 GHCR、沒有 HAOS 驗收；下面每個「待補」都要等實際執行後填。**
 這是 `woow_mcp_hermes` 一個產品的修補版：版號 0.5.0 → 0.5.1，其他產品的版號不動（Odoo 0.5.3、n8n／Headscale 0.5.0、EMQX／LiteLLM／Nextcloud 0.5.1；
 共用預設版號 `VERSION` 0.4.15 只剩 OpenDesign 的來源在用）。
 
@@ -44,8 +44,11 @@ Hermes Agent v0.23.6 的 Dashboard 經 HTTPS 時，只認依請求命名的 sess
   - 合併 commit（`git merge --no-ff` `fab047f`；只有 `docs/multi-profile/unreleased-changes.md` 衝突：#148 先用了 A13，本分支原本的
     A13～A15 改編為 A14～A16，本紀錄「內容」的編號跟著改）：`ffe2d85`。
   - 發版文字 commit（Hermes CHANGELOG、DOCS、README 與根 README、根 CHANGELOG、guide、契約加 Core 2026.12；未發佈清單的 A13「已發」；
-    本紀錄的核准、第 0 步、主機與 HAOS 矩陣）：**待補（推送後的 SHA）**。
-- 映像來源 `source_sha`：**待補**（凍結後的分支 head 完整 SHA）。**推完之前，不准再往分支推任何 commit（紀錄檔也不行）**：`workflow_dispatch`
+    本紀錄的核准、第 0 步、主機與 HAOS 矩陣）：`64e6ae4`（已推送，PR #147 的 head；run 50914414177 的 `source_sha`）。
+  - CVE 修補 commit（run 50914414177 停在 `cve-policy / cve-blocked` 之後；`packaging/inputs.json` 的 `os_security_upgrades` 改快照
+    `20261215T201358Z`、加 util-linux／glibc／shadow 共 12 包，9 份 Dockerfile 用原 renderer 重產，n8n Dockerfile 的位元組釘、來源回歸測試、
+    `docs/provenance/ha-os-security-20261222.md`、CHANGELOG、未發佈清單 A17 與本紀錄；版號、政策、scanner pins、gate 都沒改）：**待補（推送後的 SHA）**。
+- 映像來源 `source_sha`：**待補**（凍結後的分支 head 完整 SHA；`64e6ae4` 已用過、candidate 失敗，不再用它重新觸發）。**推完之前，不准再往分支推任何 commit（紀錄檔也不行）**：`workflow_dispatch`
   永遠跑在分支 head，`source_sha` 又必須等於它（[release](release.md)「部分失敗怎麼辦」）。都推完之後的證據 commit 只加紀錄檔。
 - 發版鎖：同一時間只有一個凍結中的升版 PR（`docs/multi-profile/unreleased-changes.md` 第 5 節第 7 點）。**草稿 #145（Odoo 0.5.4，
   `release/odoo-0.5.4-precision-20261205`，head `3b6544c`）原本佔著這個鎖**（到 2026-12-22 03:32 為止）：它的 release run 47484400207
@@ -92,6 +95,10 @@ Hermes Agent v0.23.6 的 Dashboard 經 HTTPS 時，只認依請求命名的 sess
    與 2027.1.0 照舊拒絕；消費的契約沒變）。照 `docs/ha-role-core-contract.md`「Adding a release」第 4 步，Hermes 的 DOCS、README、根 README、
    `docs/operations/guide.md` 與契約的「Images that accept」在發版文字 commit 改成 Hermes 0.5.1 起；根 CHANGELOG 的 0.5.1 段也加一句。
    其他產品已發佈的映像在各自下一版之前仍拒絕 2026.12。
+6. A17：執行期映像再加 Debian 安全釘版：util-linux 8 包 `2.38.1-5+deb12u4`（CVE-2026-53613、CVE-2026-53615）、`libc6`／`libc-bin`
+   `2.36-9+deb12u15`（CVE-2026-136270）、`login`／`passwd` `1:4.13.1+dfsg1-0+deb12u1`（CVE-2026-150246），快照 `20261215T201358Z`
+   （`docs/provenance/ha-os-security-20261222.md`）。起因是 run 50914414177 停在 `cve-policy / cve-blocked`；9 份 Dockerfile 共用這個區塊，
+   其他產品下一版也會帶。根 CHANGELOG 的 0.5.1 段也加一句。
 
 v0.5.0..`bcc167b`（樹與 `a9bc915` 相同）會進 Hermes 映像的路徑（`apps/hermes`、`packages/mcp-admin-core`、`packages/mcp-admin-ui`、`apps/runtime`、`docs/provenance`、
 `packaging/entrypoint.py`、`management_launcher.py`、`pyproject.toml`、`uv.lock`）共 22 個檔，來自 `54c5991`（#146）、`fd7f421`（#144）、
@@ -105,10 +112,10 @@ v0.5.0..`bcc167b`（樹與 `a9bc915` 相同）會進 Hermes 映像的路徑（`a
 |---|---|---|---|
 | 0 | Reject 舊的 Odoo 0.5.4 run 47484400207（`public-release` 等核准中、`image.tar` 已過期），並同意 #145 排在 0.5.1 之後 | 負責人同意；主責代理代為執行（API） | 2026-12-22 完成：03:3x 負責人「全部照建議」同意（含 #145 排在 0.5.1 之後）；03:32 主責代理在這個同意下用 API 送 Reject（`public-release`，`rejected`），run 變成 `completed`／`failure`，發版鎖釋放。不是負責人本人在網頁上按的 |
 | 1 | PR #146 checks／readiness／compare 全綠後合併（merge commit） | 主責（已有 GitHub 合併授權） | 2026-12-21 完成：`bcc167b` |
-| 2 | 本分支 rebase 到 `claude-delivery`（`bcc167b`）、推送、開升版 PR（目標 `claude-delivery`）；選甲之後以 merge commit 併入 #148 | 主責 | 2026-12-21：rebase 到 `bcc167b`、推送、開草稿 PR #147（head `0dead00`）。2026-12-22：本機做了合併 commit `ffe2d85`（併入 `fab047f`）與發版文字 commit；推送後的 head **待補** |
+| 2 | 本分支 rebase 到 `claude-delivery`（`bcc167b`）、推送、開升版 PR（目標 `claude-delivery`）；選甲之後以 merge commit 併入 #148 | 主責 | 2026-12-21：rebase 到 `bcc167b`、推送、開草稿 PR #147（head `0dead00`）。2026-12-22：本機做了合併 commit `ffe2d85`（併入 `fab047f`）與發版文字 commit；推送後的 head `64e6ae4`（run 50914414177 用它，candidate 失敗）；CVE 修補 commit 推送後的 head **待補** |
 | 3 | PR 檢查：`checks`、`Release train` 綠（readiness 與 Upgrade comparison 在映像推上去之前一定紅：0.5.1 映像還不存在） | CI | **待補** |
-| 4 | dispatch 前：(a) 確認 run 47484400207 已不是 `waiting`；(b) 驗收主機已指定，並唯讀讀回它的 Core 版本在本分支審過的範圍（併入 #148 之後是 2026.7.2～2026.12.x）。原條件（2026.7.2～2026.11.x）不符而負責人選甲時，先合併 Core 2026.12 審查 PR、把它併進本分支（merge commit）並重新驗收，之後才 dispatch（dispatch 之後 `source_sha` 凍結、0.5.1 就用掉了）；(c) `release.yaml` dispatch：`app=hermes`、`source_sha`＝凍結的 head | 主責（負責人同意發版之後） | (a) 2026-12-22 03:32 起是 `completed`／`failure`；dispatch 前再讀一次：**待補**。(b) 主機 sbx-haos32（`dev-sandbox-ha-haos-disk-1219`），Core 2026.12.2（出處：2ea1e9c6 線 2026-12-19 的 Supervisor log；M 步驟前唯讀讀回現況：**待補**）；原條件不符，負責人已選甲：#148 合併成 `fab047f`、合併 commit `ffe2d85` 併進本分支；重做非作者驗收：**待補**。(c) **待補**（run 連結、attempt 必須是 1） |
-| 5 | gate、candidate（冷建置、容器驗收含多帳號階段、子程式 bearer 401、HM-13a 還原樹；Gitleaks、SBOM、Grype、授權；J1900 QEMU `-cpu Nehalem`） | GitHub 託管機器 | **待補** |
+| 4 | dispatch 前：(a) 確認 run 47484400207 已不是 `waiting`；(b) 驗收主機已指定，並唯讀讀回它的 Core 版本在本分支審過的範圍（併入 #148 之後是 2026.7.2～2026.12.x）。原條件（2026.7.2～2026.11.x）不符而負責人選甲時，先合併 Core 2026.12 審查 PR、把它併進本分支（merge commit）並重新驗收，之後才 dispatch（dispatch 之後 `source_sha` 凍結、0.5.1 就用掉了）；(c) `release.yaml` dispatch：`app=hermes`、`source_sha`＝凍結的 head | 主責（負責人同意發版之後） | (a) 2026-12-22 03:32 起是 `completed`／`failure`；dispatch 前再讀一次：**待補**。(b) 主機 sbx-haos32（`dev-sandbox-ha-haos-disk-1219`），Core 2026.12.2（出處：2ea1e9c6 線 2026-12-19 的 Supervisor log；M 步驟前唯讀讀回現況：**待補**）；原條件不符，負責人已選甲：#148 合併成 `fab047f`、合併 commit `ffe2d85` 併進本分支；重做非作者驗收：**待補**。(c) 第一次：2026-12-21T22:27:16Z [run 50914414177](https://github.com/WOOWTECH/Woow_ha_mcp_addons/actions/runs/50914414177)，`app=hermes`、`source_sha` `64e6ae4cd3170677582315985dfffbf1cc08cf2d`、attempt 1；candidate 失敗（第 5 步）。CVE 修補 commit 推送後用新的 head 重新 dispatch（新的 first attempt）：**待補**（run 連結、attempt 必須是 1） |
+| 5 | gate、candidate（冷建置、容器驗收含多帳號階段、子程式 bearer 401、HM-13a 還原樹；Gitleaks、SBOM、Grype、授權；J1900 QEMU `-cpu Nehalem`） | GitHub 託管機器 | run 50914414177：gate（job 157167069618）成功；candidate（job 157189758402，2026-12-21 23:04:41Z～23:08:19Z）容器驗收通過後 supply-chain gate 關閉：`{"code":"cve-blocked","schema":1,"stage":"cve-policy","status":"closed"}`；publish skipped（沒到批准、沒推、沒燒版號）。那次沒有 artifact、log 不印 CVE；用同一套 scanner 重掃已發佈的 Odoo 0.5.3（同一個 OS 區塊與基底）重現 4 個 CVE、12 個 Debian 基底套件的 20 筆 High（[OS 安全修補紀錄](../provenance/ha-os-security-20261222.md)）。CVE 判定不是暫時性失敗，不准重跑到過：改來源（CVE 修補 commit），新的 head 重來。新 run：**待補** |
 | 6 | `public-release` 批准（Review deployments → `public-release` → Approve and deploy）；**candidate 完成後 3 天內**，過期就 Reject、同一個 commit 重新觸發 | **負責人本人，網頁上按** | **待補**（`approval.json`：User 165237880、時間） |
 | 7 | publish：推 `ghcr.io/woowtech/amd64-mcp-hermes:0.5.1`，匿名以不可變 digest 拉回核對 | GitHub 託管機器 | **待補**（manifest digest、image ID） |
 | 8 | 映像推上去後在 PR 重跑 `readiness` 與 `Upgrade comparison`（compare、runtime：0.5.0 → 0.5.1 同一個 `/data` 啟動、8099 回應、漏洞比對） | 主責 | **待補** |
@@ -194,7 +201,8 @@ v0.5.0..`bcc167b`（樹與 `a9bc915` 相同）會進 Hermes 映像的路徑（`a
 1. **#146 先合併**：已完成（2026-12-21，`bcc167b`），版號 commit 已 rebase 到它上面。
 2. **CVE 政策**：candidate 用建置當下的 Grype 資料庫。12-02 以後 Debian 或 Python 基底若有新的、已有修補的 High 漏洞，candidate 會停在
    `cve-policy / cve-blocked`（Odoo 0.5.3 第一次就是這樣）：照 `docs/provenance/ha-os-security-20261202.md` 的做法加 `os_security_upgrades`
-   釘版，換新 head 重來；推送前失敗不燒版號，也不准放寬政策。
+   釘版，換新 head 重來；推送前失敗不燒版號，也不准放寬政策。**2026-12-21 真的發生了**（run 50914414177）：照這個做法加了 util-linux、glibc、
+   shadow 的 12 包釘版（`docs/provenance/ha-os-security-20261222.md`）。
 3. **公開範圍**：repo 是 public。分支推上去就公開（修補內容本來就在 #146）；candidate 的 `image.tar` artifact 在負責人批准**之前**就能被任何登入
    GitHub 的人下載（留 3 天）。推 GHCR 只在批准之後。
 4. **HA Core**：管理員驗證原本只審到 2026.11.3（加已審查月份的後續修補版）；驗收主機 sbx-haos32 是 Core 2026.12.2，負責人選甲：
@@ -239,3 +247,10 @@ v0.5.0..`bcc167b`（樹與 `a9bc915` 相同）會進 Hermes 映像的路徑（`a
   `test_declared_schemas` 36 過、7 個失敗與 14 個錯誤（要 `apps/odoo/.venv`，這個 worktree 沒有各產品的 venv）。失敗與錯誤的清單和對照組逐項相同，
   都是環境造成的。沒有測試讀 add-on 的 CHANGELOG 或 DOCS 內文（`validate.py` 只查檔案存在且大於 150 位元組；`test_declared_schemas` 只在註解提到）。
 - 沒有在本機跑：完整 `packaging/unit.sh`（面板建置、瀏覽器、要 root 的測試）、Grype、HAOS 實機。
+- 2026-12-22 CVE 修補 commit（run 50914414177 之後），同一個 worktree 與 venv；對照組是 `64e6ae4` 的拋棄式 worktree（同一個 venv）：
+  `validate.py` PASS（exit 0）；`ledger_precheck.py --base origin/claude-delivery --json` exit 0、`ok: true`、三本帳本 0 漂移、沒有未列管的 runtime 變更；
+  packaging 的 `test_supply_chain`、`test_validate`、`test_release`、`test_release_gate`、`test_environment_gate`、`test_supply_chain_diagnostics`、
+  `test_context_closure`（系統 Python 3.11.2 的 unittest）93 項 OK（對照組 92 項 OK；多的一項是新的來源回歸，它在 `64e6ae4` 的輸入上失敗）；
+  `test_output_schemas` 189 過；讀 Dockerfile 的一組（`test_upgrade_zero_rewrite`、`test_real_products`、`test_backend_loopback`、`test_boundary`、
+  `test_emqx_child_gate`、四個 `test_n8n_*`、`test_migration_preview`，加 `test_output_schemas`、`test_ledger_precheck`）544 過、179 失敗，
+  失敗清單和對照組逐項相同（本機沒有各產品釘住的子程式環境與 n8n 執行環境、對應的逾時），都是環境造成的。沒有建映像（pi1 沒有 Docker）。

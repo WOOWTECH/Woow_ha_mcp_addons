@@ -233,6 +233,8 @@ class SupplyChainTests(unittest.TestCase):
         # packages. Keep the PAM family together (modules Pre-Depends on the
         # exact modules-bin version), the zlib epoch, and the four earlier fixes.
         # This is a source regression, not proof that an image passed its gate.
+        # 2026-12-22: later pins are added beside these (see the next test), so
+        # this one only requires that the nine stay, unchanged.
         import os_upgrades
         inputs = json.loads((s.ROOT / 'packaging/inputs.json').read_text())
         expected = {
@@ -242,11 +244,47 @@ class SupplyChainTests(unittest.TestCase):
             'libpam-runtime': '1.5.2-6+deb12u3', 'libpam0g': '1.5.2-6+deb12u3',
             'zlib1g': '1:1.2.13.dfsg-1+deb12u1',
         }
-        self.assertEqual(inputs['os_security_upgrades']['packages'], expected)
+        packages = inputs['os_security_upgrades']['packages']
+        self.assertEqual({k: packages.get(k) for k in expected}, expected)
         block = os_upgrades.render(inputs)
         for name, version in expected.items():
             with self.subTest(package=name):
                 self.assertIn('%s=%s' % (name, version), block)
+                self.assertIn('test "$(dpkg-query -W -f=\'${Version}\' %s)" = "%s"' % (name, version), block)
+
+    def test_os_security_pins_cover_util_linux_glibc_and_shadow(self):
+        # Hermes 0.5.1 candidate run 50914414177 closed at cve-policy / cve-blocked. The published Odoo 0.5.3
+        # image (same OS block and base as that source) with the 2026-12-21 Grype DB blocks 20 matches in
+        # these twelve base packages: util-linux CVE-2026-53613/CVE-2026-53615, glibc CVE-2026-136270, shadow
+        # CVE-2026-150246. Pin each source family together (mount/util-linux Pre-Depend on libmount1 and
+        # libsmartcols1; libc-bin Depends on libc6 >> 2.36 << 2.37; login/passwd share one version), keep the
+        # bsdutils/login/passwd epochs, and keep the nine earlier pins. The fixed versions are first in
+        # debian-security snapshot 20261215T201358Z. A source regression, not proof that an image passed its gate.
+        import os_upgrades
+        inputs = json.loads((s.ROOT / 'packaging/inputs.json').read_text())
+        spec = inputs['os_security_upgrades']
+        self.assertEqual(spec['snapshot'], '20261215T201358Z')
+        util_linux = '2.38.1-5+deb12u4'
+        added = {
+            'bsdutils': '1:' + util_linux, 'libblkid1': util_linux, 'libmount1': util_linux,
+            'libsmartcols1': util_linux, 'libuuid1': util_linux, 'mount': util_linux,
+            'util-linux': util_linux, 'util-linux-extra': util_linux,
+            'libc6': '2.36-9+deb12u15', 'libc-bin': '2.36-9+deb12u15',
+            'login': '1:4.13.1+dfsg1-0+deb12u1', 'passwd': '1:4.13.1+dfsg1-0+deb12u1',
+        }
+        earlier = {
+            'apt': '2.6.2', 'libapt-pkg6.0': '2.6.2',
+            'libssl3': '3.0.22-1~deb12u2', 'openssl': '3.0.22-1~deb12u2',
+            'libpam-modules': '1.5.2-6+deb12u3', 'libpam-modules-bin': '1.5.2-6+deb12u3',
+            'libpam-runtime': '1.5.2-6+deb12u3', 'libpam0g': '1.5.2-6+deb12u3',
+            'zlib1g': '1:1.2.13.dfsg-1+deb12u1',
+        }
+        self.assertEqual(spec['packages'], dict(earlier, **added))
+        block = os_upgrades.render(inputs)
+        self.assertIn('/archive/debian-security/20261215T201358Z bookworm-security main', block)
+        for name, version in added.items():
+            with self.subTest(package=name):
+                self.assertIn(' %s=%s ' % (name, version), block)
                 self.assertIn('test "$(dpkg-query -W -f=\'${Version}\' %s)" = "%s"' % (name, version), block)
 
     def test_grype_0120_status_descriptor_is_normalised(self):
