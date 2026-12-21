@@ -4,7 +4,7 @@
 
 **Odoo 0.5.3 候選版**：最多 20 個帳號（預設＋19）；其他產品配額不變。現行記憶體准入需要至少 4,591 MiB，請先在 5 GiB 以上驗證；尚待容器／HA 驗收及正式發佈，見 [Odoo DOCS](addons/odoo/DOCS.md#多帳號051-起)。
 
-**Hermes 0.5.1 候選版**（2026-12-22 準備，映像尚未建置）：修正 Hermes Agent Dashboard v0.23.6 經 HTTPS 時，登入成功後 Dashboard 工具仍回 401；子程式改成照登入回應發的 session cookie（`__Host-`／`__Secure-hermes_session_at`）原樣送回（woow-mcp-server #165，PR #146）。v0.22.5 不受影響；`dashboard_url` 要用 Hermes 看到的 scheme。其他產品版號不變，見 [Hermes CHANGELOG](addons/hermes/CHANGELOG.md)。
+**Hermes 0.5.1 候選版**（2026-12-21 準備，映像尚未建置）：修正 Hermes Agent Dashboard v0.23.6 經 HTTPS 時，登入成功後 Dashboard 工具仍回 401；子程式改成照登入回應發的 session cookie（`__Host-`／`__Secure-hermes_session_at`）原樣送回（woow-mcp-server #165，PR #146）。v0.22.5 與 `http://` 直連不受影響；`dashboard_url` 要用 Hermes 看到的 scheme（填 `http://`、但 Hermes 經代理看到 HTTPS 時 0.5.1 會回 401，請改填 `https://`）。已安裝的要自己按「更新」。其他產品版號不變，見 [Hermes CHANGELOG](addons/hermes/CHANGELOG.md)。
 
 **Odoo 0.5.1** 是多帳號首發（R1）：Odoo 開通多帳號（預設帳號＋最多 5 個額外帳號，每個帳號一組後端、一把權杖與兩條網址、一份工具政策、一個子程式；只看權杖決定是哪個帳號），其他產品維持沒開通。既有安裝升級後原本的網址、權杖、設定都不變，仍看得到的改變見 [Odoo CHANGELOG](addons/odoo/CHANGELOG.md) 與 [upgrade-notes.yaml](upgrade-notes.yaml)。0.5.0 推上 GHCR 但從未上架，0.5.1 是第一個上架的多帳號版（2026-11-24 上架）；映像由 GitHub 託管的發版流程建置並驗收，已發佈的 digest 與展示機驗收結果見 [0.5.1 發佈紀錄](docs/operations/release-decision-odoo-0.5.1.md)。
 
