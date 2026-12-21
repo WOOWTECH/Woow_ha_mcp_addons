@@ -92,10 +92,10 @@ async def test_dashboard_403_body_and_config_url_are_not_public(tmp_path):
             events.append(("POST", self.path))
             assert self.path.split("?", 1)[0].endswith("/auth/password-login")
             self.send_response(200)
-            self.send_header("Set-Cookie", "hermes_session_at=test-cookie")
-            self.send_header("Content-Length", "2")
+            self.send_header("Set-Cookie", "hermes_session_at=test-cookie; Path=/")
+            self.send_header("Content-Length", '11')
             self.end_headers()
-            self.wfile.write(b"{}")
+            self.wfile.write(b'{"ok":true}')
 
         def do_GET(self):
             events.append(("GET", self.path))
@@ -218,10 +218,10 @@ async def test_bad_gzip_has_fixed_unreadable_mcp_error(tmp_path):
         def do_POST(self):
             events.append("login")
             self.send_response(200)
-            self.send_header("Set-Cookie", "hermes_session_at=test-cookie")
-            self.send_header("Content-Length", "2")
+            self.send_header("Set-Cookie", "hermes_session_at=test-cookie; Path=/")
+            self.send_header("Content-Length", '11')
             self.end_headers()
-            self.wfile.write(b"{}")
+            self.wfile.write(b'{"ok":true}')
 
         def do_GET(self):
             events.append("status")
@@ -253,10 +253,10 @@ async def test_invalid_utf8_json_has_fixed_safe_mcp_error(tmp_path):
         def do_POST(self):
             events.append("login")
             self.send_response(200)
-            self.send_header("Set-Cookie", "hermes_session_at=test-cookie")
-            self.send_header("Content-Length", "2")
+            self.send_header("Set-Cookie", "hermes_session_at=test-cookie; Path=/")
+            self.send_header("Content-Length", '11')
             self.end_headers()
-            self.wfile.write(b"{}")
+            self.wfile.write(b'{"ok":true}')
 
         def do_GET(self):
             events.append("status")
@@ -323,10 +323,10 @@ async def test_dashboard_statuses_have_exact_safe_mcp_message(tmp_path, status, 
             def do_POST(self):
                 events.append("login")
                 self.send_response(200)
-                self.send_header("Set-Cookie", "hermes_session_at=test-cookie")
-                self.send_header("Content-Length", "2")
+                self.send_header("Set-Cookie", "hermes_session_at=test-cookie; Path=/")
+                self.send_header("Content-Length", '11')
                 self.end_headers()
-                self.wfile.write(b"{}")
+                self.wfile.write(b'{"ok":true}')
 
             def do_GET(self):
                 events.append("status")
@@ -361,10 +361,10 @@ async def test_dashboard_accepted_then_disconnected_is_fixed_and_has_no_exceptio
         def do_POST(self):
             events.append("login")
             self.send_response(200)
-            self.send_header("Set-Cookie", "hermes_session_at=test-cookie")
-            self.send_header("Content-Length", "2")
+            self.send_header("Set-Cookie", "hermes_session_at=test-cookie; Path=/")
+            self.send_header("Content-Length", '11')
             self.end_headers()
-            self.wfile.write(b"{}")
+            self.wfile.write(b'{"ok":true}')
 
         def do_GET(self):
             events.append("status")

@@ -37,10 +37,10 @@ async def test_exact_paas_4eb_public_text(tmp_path, tool, args, method, path, bo
             if self.path.endswith("/auth/password-login"):
                 events.append("login")
                 self.send_response(200)
-                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie")
-                self.send_header("Content-Length", "2")
+                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie; Path=/")
+                self.send_header("Content-Length", '11')
                 self.end_headers()
-                self.wfile.write(b"{}")
+                self.wfile.write(b'{"ok":true}')
                 return
             assert method == "POST" and self.path == path
             events.append("write")
@@ -77,10 +77,10 @@ async def test_cron_list_rejects_invalid_projected_fields(tmp_path, job):
             assert self.path.endswith("/auth/password-login")
             events.append("login")
             self.send_response(200)
-            self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie")
-            self.send_header("Content-Length", "2")
+            self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie; Path=/")
+            self.send_header("Content-Length", '11')
             self.end_headers()
-            self.wfile.write(b"{}")
+            self.wfile.write(b'{"ok":true}')
 
         def do_GET(self):
             assert self.path == "/api/cron/jobs"
@@ -112,10 +112,10 @@ async def test_cron_create_unconfirmed_ack_is_unknown_without_replay(tmp_path, c
             if self.path.endswith("/auth/password-login"):
                 events.append("login")
                 self.send_response(200)
-                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie")
-                self.send_header("Content-Length", "2")
+                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie; Path=/")
+                self.send_header("Content-Length", '11')
                 self.end_headers()
-                self.wfile.write(b"{}")
+                self.wfile.write(b'{"ok":true}')
                 return
             assert self.path == "/api/cron/jobs"
             events.append("write")
@@ -150,10 +150,10 @@ async def test_cron_create_accepts_nonnegative_integer_id(tmp_path, ident):
             if self.path.endswith("/auth/password-login"):
                 events.append("login")
                 self.send_response(200)
-                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie")
-                self.send_header("Content-Length", "2")
+                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie; Path=/")
+                self.send_header("Content-Length", '11')
                 self.end_headers()
-                self.wfile.write(b"{}")
+                self.wfile.write(b'{"ok":true}')
                 return
             assert self.path == "/api/cron/jobs"
             events.append("write")

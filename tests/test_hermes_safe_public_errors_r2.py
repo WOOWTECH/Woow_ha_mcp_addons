@@ -37,10 +37,10 @@ async def test_deep_409_is_fixed_for_gateway_inspect_and_single_fenced_delete(tm
             assert self.path.endswith("/auth/password-login")
             events.append("login")
             self.send_response(200)
-            self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie")
-            self.send_header("Content-Length", "2")
+            self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie; Path=/")
+            self.send_header("Content-Length", '11')
             self.end_headers()
-            self.wfile.write(b"{}")
+            self.wfile.write(b'{"ok":true}')
 
         def do_GET(self):
             if self.path.endswith("/api/status"):
@@ -98,10 +98,10 @@ async def test_invalid_status_shape_has_fixed_error_in_gateway_and_inspect(tmp_p
             assert self.path.endswith("/auth/password-login")
             events.append("login")
             self.send_response(200)
-            self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie")
-            self.send_header("Content-Length", "2")
+            self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie; Path=/")
+            self.send_header("Content-Length", '11')
             self.end_headers()
-            self.wfile.write(b"{}")
+            self.wfile.write(b'{"ok":true}')
 
         def do_GET(self):
             assert self.path.endswith("/api/status")
@@ -127,10 +127,10 @@ async def test_json_null_config_has_fixed_shape_error_in_inspect(tmp_path):
         def do_POST(self):
             assert self.path.endswith("/auth/password-login")
             self.send_response(200)
-            self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie")
-            self.send_header("Content-Length", "2")
+            self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie; Path=/")
+            self.send_header("Content-Length", '11')
             self.end_headers()
-            self.wfile.write(b"{}")
+            self.wfile.write(b'{"ok":true}')
 
         def do_GET(self):
             assert self.path.endswith("/api/config")

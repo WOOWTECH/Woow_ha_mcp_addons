@@ -129,10 +129,10 @@ async def test_trigger_is_one_post_and_never_pauses_or_resumes_by_itself(tmp_pat
             self.record()
             if self.path == '/auth/password-login':
                 self.send_response(200)
-                self.send_header('Set-Cookie', 'hermes_session_at=synthetic-cookie')
-                self.send_header('Content-Length', '2')
+                self.send_header('Set-Cookie', 'hermes_session_at=synthetic-cookie; Path=/')
+                self.send_header('Content-Length', '11')
                 self.end_headers()
-                self.wfile.write(b'{}')
+                self.wfile.write(b'{"ok":true}')
                 return
             self.reply({'ok': True})
 

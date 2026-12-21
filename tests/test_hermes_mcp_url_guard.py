@@ -49,10 +49,10 @@ def dashboard(logins, requests):
             if self.path == '/auth/password-login':
                 logins.append(method)
                 self.send_response(200)
-                self.send_header('Set-Cookie', 'hermes_session_at=session-cookie-0315')
-                self.send_header('Content-Length', '2')
+                self.send_header('Set-Cookie', 'hermes_session_at=session-cookie-0315; Path=/')
+                self.send_header('Content-Length', '11')
                 self.end_headers()
-                self.wfile.write(b'{}')
+                self.wfile.write(b'{"ok":true}')
                 return
             requests.append((method, self.path, body))
             self.reply({'ok': True})

@@ -24,10 +24,10 @@ def backend(state):
             if self.path == '/auth/password-login':
                 state['logins'] += 1
                 self.send_response(200)
-                self.send_header('Set-Cookie', f'hermes_session_at=owned-session-cookie-{state["logins"]}')
-                self.send_header('Content-Length', '2')
+                self.send_header('Set-Cookie', f'hermes_session_at=owned-session-cookie-{state["logins"]}; Path=/')
+                self.send_header('Content-Length', '11')
                 self.end_headers()
-                self.wfile.write(b'{}')
+                self.wfile.write(b'{"ok":true}')
                 return
             self.reply({}, 404)
 
@@ -152,8 +152,8 @@ async def test_real_authenticated_child_read_401_refreshes_at_most_once(tmp_path
             assert CANARY not in json.dumps(result)
     assert state['logins'] == 2
     assert state['http'] == [('GET', '/api/sessions')] * 2
-    assert state['cookies'] == ['hermes_session_at="owned-session-cookie-1"',
-                                'hermes_session_at="owned-session-cookie-2"']
+    assert state['cookies'] == ['hermes_session_at=owned-session-cookie-1',
+                                'hermes_session_at=owned-session-cookie-2']
     assert state['effects'] == 0
 
 

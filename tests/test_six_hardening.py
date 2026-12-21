@@ -380,8 +380,8 @@ async def test_hermes_dashboard_login_and_cookie_errors_are_safe(tmp_path):
                 self.reply({'detail': payload['password']}, mode['status'])
             else:
                 self.send_response(200)
-                self.send_header('Set-Cookie', f'hermes_session_at={canary}')
-                self.send_header('Content-Length', '2'); self.end_headers(); self.wfile.write(b'{}')
+                self.send_header('Set-Cookie', f'hermes_session_at={canary}; Path=/')
+                self.send_header('Content-Length', '11'); self.end_headers(); self.wfile.write(b'{"ok":true}')
         def do_GET(self):
             assert self.path == '/api/status'
             statuses.append(mode['status'])

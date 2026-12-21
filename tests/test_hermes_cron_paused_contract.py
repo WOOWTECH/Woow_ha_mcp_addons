@@ -31,10 +31,10 @@ async def test_cron_create_sends_consistent_pause_flags_through_ha_child(
             if self.path.endswith("/auth/password-login"):
                 events.append("login")
                 self.send_response(200)
-                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie")
-                self.send_header("Content-Length", "2")
+                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie; Path=/")
+                self.send_header("Content-Length", '11')
                 self.end_headers()
-                self.wfile.write(b"{}")
+                self.wfile.write(b'{"ok":true}')
                 return
             assert self.path == "/api/cron/jobs"
             events.append("create")
@@ -68,10 +68,10 @@ async def test_cron_create_strict_legacy_rejection_does_not_retry_without_paused
             if self.path.endswith("/auth/password-login"):
                 events.append("login")
                 self.send_response(200)
-                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie")
-                self.send_header("Content-Length", "2")
+                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie; Path=/")
+                self.send_header("Content-Length", '11')
                 self.end_headers()
-                self.wfile.write(b"{}")
+                self.wfile.write(b'{"ok":true}')
                 return
             assert self.path == "/api/cron/jobs"
             events.append("create")

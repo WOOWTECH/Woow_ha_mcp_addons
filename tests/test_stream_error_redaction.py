@@ -119,10 +119,10 @@ async def test_actual_dashboard_late_response_errors(tmp_path, phase):
                 seen.append('login')
                 return broken_response(self, mode['value'], body['password'])
             self.send_response(200)
-            self.send_header('Set-Cookie', f'hermes_session_at={CANARY}')
-            self.send_header('Content-Length', '2')
+            self.send_header('Set-Cookie', f'hermes_session_at={CANARY}; Path=/')
+            self.send_header('Content-Length', '11')
             self.end_headers()
-            self.wfile.write(b'{}')
+            self.wfile.write(b'{"ok":true}')
 
         def do_GET(self):
             credential = self.headers['Cookie']
@@ -274,10 +274,10 @@ async def test_every_enabled_http_handler_has_safe_body_errors(tmp_path, product
             body = json.loads(raw)
             assert body['password'] == CANARY
             self.send_response(200)
-            self.send_header('Set-Cookie', f'hermes_session_at={CANARY}')
-            self.send_header('Content-Length', '2')
+            self.send_header('Set-Cookie', f'hermes_session_at={CANARY}; Path=/')
+            self.send_header('Content-Length', '11')
             self.end_headers()
-            self.wfile.write(b'{}')
+            self.wfile.write(b'{"ok":true}')
 
         def do_GET(self):
             if product == 'nextcloud':
@@ -428,10 +428,10 @@ async def test_actual_gateway_late_core_faults(tmp_path, monkeypatch, phase, fai
             assert body['password'] == CANARY
             seen.append(self.path)
             self.send_response(200)
-            self.send_header('Set-Cookie', f'hermes_session_at={CANARY}')
-            self.send_header('Content-Length', '2')
+            self.send_header('Set-Cookie', f'hermes_session_at={CANARY}; Path=/')
+            self.send_header('Content-Length', '11')
             self.end_headers()
-            self.wfile.write(b'{}')
+            self.wfile.write(b'{"ok":true}')
 
     product = 'opendesign' if phase == 'sync' else 'hermes'
     name, arguments = ('health', {}) if phase == 'sync' else (

@@ -31,10 +31,10 @@ def _handler(routes):
             path = self.path.split("?", 1)[0]
             if method == "POST" and path.endswith("/auth/password-login"):
                 self.send_response(200)
-                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie")
-                self.send_header("Content-Length", "2")
+                self.send_header("Set-Cookie", "hermes_session_at=synthetic-cookie; Path=/")
+                self.send_header("Content-Length", '11')
                 self.end_headers()
-                self.wfile.write(b"{}")
+                self.wfile.write(b'{"ok":true}')
                 return
             status, body = routes.get((method, path), routes.get((method, "*"), (500, {"detail": "unrouted"})))
             if isinstance(body, str):
