@@ -39,7 +39,12 @@ async def main():
             from hermes_mcp_server.server import hermes_inspect, _dashboard_login, _dashboard_client
             if mode=='dashboard-login': await _dashboard_login(os.environ['HERMES_DASHBOARD_URL'],'tester','DUMMY')
             elif mode=='dashboard-cookie':
-                async with _dashboard_client(os.environ['HERMES_DASHBOARD_URL'],'DUMMY-COOKIE') as c: await c.get('/api/status')
+                # The login's httpx.Cookies jar (woow-mcp-server #165): a synthetic session cookie scoped to the
+                # configured host, so the request would carry it if the guard let it connect.
+                import httpx
+                session=httpx.Cookies()
+                session.set('__Host-hermes_session_at','DUMMY-COOKIE',domain='rebind.invalid',path='/')
+                async with _dashboard_client(os.environ['HERMES_DASHBOARD_URL'],session) as c: await c.get('/api/status')
             else:
                 outcome = await hermes_inspect(target='capabilities')
                 # Inspection now reports partial failures as an MCP error result.

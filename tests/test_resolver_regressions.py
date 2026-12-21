@@ -287,8 +287,13 @@ def test_actual_hermes_clients_share_execution_owned_resolvers(tmp_path):
     spec = child_spec(state, tmp_path)
     program = r'''
 import asyncio, socket, threading, time
+import httpx
 from backend_policy import sync_client, async_client, XMLTransport, RESOLVER_CAPACITY
 from hermes_mcp_server.server import _gateway_client, _dashboard_login, _dashboard_client
+# _dashboard_client takes the login's httpx.Cookies jar (woow-mcp-server #165); a synthetic session cookie scoped
+# to the configured host, so the Dashboard client still reaches the shared resolver like the other clients.
+session = httpx.Cookies()
+session.set('__Host-hermes_session_at', 'DUMMY', domain='configured.invalid', path='/')
 active = peak = entered = 0
 lock = threading.Lock(); release = threading.Event()
 def resolve(*args, **kwargs):
@@ -308,7 +313,7 @@ async def invoke(kind):
         elif kind == 'sync': await asyncio.to_thread(sync_read)
         elif kind == 'xmlrpc': XMLTransport(base, timeout=.15).request('configured.invalid', '/', b'<methodCall/>')
         else:
-            c = _gateway_client(base, 'DUMMY') if kind == 'gateway' else _dashboard_client(base, 'DUMMY') if kind == 'cookie' else async_client(base_url=base, timeout=.05)
+            c = _gateway_client(base, 'DUMMY') if kind == 'gateway' else _dashboard_client(base, session) if kind == 'cookie' else async_client(base_url=base, timeout=.05)
             async with c: await c.get('/')
     except Exception as exc: return str(exc)
 async def main():
