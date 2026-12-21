@@ -92,7 +92,7 @@ v0.5.0..`bcc167b`（樹與 `a9bc915` 相同）會進 Hermes 映像的路徑（`a
 | 1 | PR #146 checks／readiness／compare 全綠後合併（merge commit） | 主責（已有 GitHub 合併授權） | 2026-12-21 完成：`bcc167b` |
 | 2 | 本分支 rebase 到 `claude-delivery`（`bcc167b`）、推送、開升版 PR（目標 `claude-delivery`） | 主責 | rebase 已做（本機）；推送與 PR **待補**（PR 號、head） |
 | 3 | PR 檢查：`checks`、`Release train` 綠（readiness 與 Upgrade comparison 在映像推上去之前一定紅：0.5.1 映像還不存在） | CI | **待補** |
-| 4 | dispatch 前確認 run 47484400207 已不是 `waiting`；`release.yaml` dispatch：`app=hermes`、`source_sha`＝凍結的 head | 主責（負責人同意發版之後） | **待補**（run 連結、attempt 必須是 1） |
+| 4 | dispatch 前：(a) 確認 run 47484400207 已不是 `waiting`；(b) 驗收主機已指定，並唯讀讀回它的 Core 版本是 2026.7.2～2026.11.x。不符合而負責人選甲時，先合併 Core 2026.12 審查 PR、本分支 rebase 並重新驗收，之後才 dispatch（dispatch 之後 `source_sha` 凍結、0.5.1 就用掉了）；(c) `release.yaml` dispatch：`app=hermes`、`source_sha`＝凍結的 head | 主責（負責人同意發版之後） | **待補**（run 連結、attempt 必須是 1） |
 | 5 | gate、candidate（冷建置、容器驗收含多帳號階段、子程式 bearer 401、HM-13a 還原樹；Gitleaks、SBOM、Grype、授權；J1900 QEMU `-cpu Nehalem`） | GitHub 託管機器 | **待補** |
 | 6 | `public-release` 批准（Review deployments → `public-release` → Approve and deploy）；**candidate 完成後 3 天內**，過期就 Reject、同一個 commit 重新觸發 | **負責人本人，網頁上按** | **待補**（`approval.json`：User 165237880、時間） |
 | 7 | publish：推 `ghcr.io/woowtech/amd64-mcp-hermes:0.5.1`，匿名以不可變 digest 拉回核對 | GitHub 託管機器 | **待補**（manifest digest、image ID） |
@@ -106,9 +106,9 @@ v0.5.0..`bcc167b`（樹與 `a9bc915` 相同）會進 Hermes 映像的路徑（`a
 ### HAOS 驗收計畫
 
 - 主機：**待負責人指定**。條件：HA Core 要是 `ha_role.py` 審過的版本（2026.7.2～2026.11.3）或已審月份的後續修補版，也就是
-  **Core 2026.11.x 以前**。`addons/hermes/config.yaml` 是 `options: {}`，`dashboard_url` 只能在管理面板設定；Core 2026.12.x 的管理面板拒絕每個請求，
+  **Core 2026.7.2～2026.11.x**。`addons/hermes/config.yaml` 是 `options: {}`，`dashboard_url` 只能在管理面板設定；Core 2026.12.x 的管理面板拒絕每個請求，
   設定不了 `dashboard_url`，驗收做不了（見「已知限制（不擋這一版）」）。0.5.0 與 Odoo 0.5.3 用的是展示機（2026-11-26：Core 2026.7.2、
-  Supervisor 2026.11.0、HAOS 18.1），目前狀態不明；ws97、ws5 的測試 HAOS 已在 2026-12-16 刪除。要借的主機在借之前唯讀查 Core 版本，寫進結果。
+  Supervisor 2026.11.0、HAOS 18.1），目前狀態不明；ws97、ws5 的測試 HAOS 已在 2026-12-16 刪除。主機在 dispatch（上表第 4 步）之前指定，並唯讀查 Core 版本，寫進結果。
   沒有符合條件的主機時由負責人二選一：
   1. 先開 Core 2026.12 補審 PR（`ha_role.py`、`docs/ha-role-core-contract.md`），合併後本分支 rebase 帶上、重做非作者驗收，再在 Core 2026.12
      的主機驗收（0.5.1 的範圍會多這項，版號資料不變）。
@@ -169,7 +169,7 @@ v0.5.0..`bcc167b`（樹與 `a9bc915` 相同）會進 Hermes 映像的路徑（`a
 3. **公開範圍**：repo 是 public。分支推上去就公開（修補內容本來就在 #146）；candidate 的 `image.tar` artifact 在負責人批准**之前**就能被任何登入
    GitHub 的人下載（留 3 天）。推 GHCR 只在批准之後。
 4. **HA Core**：管理員驗證只審到 2026.11.3（加已審查月份的後續修補版）。驗收主機的 Core 若是 2026.12.x，面板會拒絕每個請求、設定不了
-   `dashboard_url`，驗收做不了；沒有 Core 2026.11.x 以前的主機時，照「HAOS 驗收計畫」的主機一項由負責人選先補審（`ha_role.py`、
+   `dashboard_url`，驗收做不了；沒有 Core 2026.7.2～2026.11.x 的主機時，照「HAOS 驗收計畫」的主機一項由負責人選先補審（`ha_role.py`、
    `docs/ha-role-core-contract.md`）或接受缺口。MCP 端點不受影響。
 5. **Release train**：清冊 `woow-versions.yaml` 的 `mcp-hermes` 目標仍是 `6b8abf82…`（10-24），#146 的 wvt 檢查已警告
    `ff8d022e5cea 不是清冊目標或任何已知版本`；現在沒有 hard rule，只是警告。清冊改目標（`ff8d022e…`＝woow-mcp-server `f8ef747a`）是
