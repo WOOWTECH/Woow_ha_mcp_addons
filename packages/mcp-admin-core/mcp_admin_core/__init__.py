@@ -5,7 +5,7 @@
 # build/publish tag.
 VERSION = '0.4.15'
 PRODUCT_VERSIONS = {'odoo': '0.5.3', 'emqx': '0.5.1', 'litellm': '0.5.1', 'nextcloud': '0.5.1', 'headscale': '0.5.0',
-                    'hermes': '0.5.0', 'n8n': '0.5.0'}
+                    'hermes': '0.5.1', 'n8n': '0.5.0'}
 
 
 def version_for_product(product: str) -> str:

@@ -80,7 +80,10 @@ CURRENT_POST_SOURCE_BYTES = {
     # node version check; Node CVEs fixed in 26.13.1). 2026-12-02: the shared generated OS upgrade block
     # pins all four PAM binaries and zlib to their fixed versions in the verified 20261201T194039Z snapshot;
     # the four earlier package pins stay. No tool, schema or handler change; historical source bytes stay pinned.
-    'apps/n8n/Dockerfile': ('n8n', '26ba91e192537d162874dffccd64c948239c750149dd0231b178bfd9703dec7e'),
+    # 2026-12-22 (Hermes 0.5.1 run 50914414177, cve-blocked): the same block moves to the verified 20261215T201358Z
+    # snapshot and adds util-linux (8 binaries), glibc (libc6, libc-bin) and shadow (login, passwd) fixed versions;
+    # the nine earlier pins stay. n8n's version is unchanged; no tool, schema or handler change.
+    'apps/n8n/Dockerfile': ('n8n', 'b8ad2c9da106fc0a21490a05a5c9106e771d5ea46809373e0597a554bf911295'),
     # 0.4.14 and Headscale 0.4.19 releases: only dnspython 2.9.0 -> 2.9.2 in the child's lock (GHSA-vvf4-9x63-8xvv, a fixable
     # High the release scanner blocks; email-validator's dependency). No tool, schema or handler change.
     'apps/emqx/uv.lock': ('emqx', '297392a4f80abe5723b9518b1f7379ad64a1b638931e328577caf1e9f4fce16a'),

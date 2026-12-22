@@ -14,19 +14,31 @@
     "headscale"
   ],
   "version": "0.4.15",
-  "version_overrides": {"odoo": "0.5.3", "emqx": "0.5.1", "litellm": "0.5.1", "nextcloud": "0.5.1", "headscale": "0.5.0", "hermes": "0.5.0", "n8n": "0.5.0"},
+  "version_overrides": {"odoo": "0.5.3", "emqx": "0.5.1", "litellm": "0.5.1", "nextcloud": "0.5.1", "headscale": "0.5.0", "hermes": "0.5.1", "n8n": "0.5.0"},
   "os_security_upgrades": {
-    "snapshot": "20261201T194039Z",
+    "snapshot": "20261215T201358Z",
     "suite": "bookworm-security",
     "packages": {
       "apt": "2.6.2",
+      "bsdutils": "1:2.38.1-5+deb12u4",
       "libapt-pkg6.0": "2.6.2",
+      "libblkid1": "2.38.1-5+deb12u4",
+      "libc-bin": "2.36-9+deb12u15",
+      "libc6": "2.36-9+deb12u15",
+      "libmount1": "2.38.1-5+deb12u4",
       "libpam-modules": "1.5.2-6+deb12u3",
       "libpam-modules-bin": "1.5.2-6+deb12u3",
       "libpam-runtime": "1.5.2-6+deb12u3",
       "libpam0g": "1.5.2-6+deb12u3",
+      "libsmartcols1": "2.38.1-5+deb12u4",
       "libssl3": "3.0.22-1~deb12u2",
+      "libuuid1": "2.38.1-5+deb12u4",
+      "login": "1:4.13.1+dfsg1-0+deb12u1",
+      "mount": "2.38.1-5+deb12u4",
       "openssl": "3.0.22-1~deb12u2",
+      "passwd": "1:4.13.1+dfsg1-0+deb12u1",
+      "util-linux": "2.38.1-5+deb12u4",
+      "util-linux-extra": "2.38.1-5+deb12u4",
       "zlib1g": "1:1.2.13.dfsg-1+deb12u1"
     }
   },
