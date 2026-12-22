@@ -61,7 +61,7 @@ glibc `2.36-9+deb12u15` 在 `20261208T184340Z`、util-linux `2.38.1-5+deb12u4` �
 - `main/binary-amd64/Packages.xz` SHA-256 `c3bac242027286215b4219d81b1875b7cb18f37af863b6e87b0d7ec9fdd5f04c`，與已驗章 InRelease 的 hash 相符。
 - 21 包都在這份 index，每包只有一個版本，就是釘選的版本。原有 9 包的 `.deb` SHA-256 和 [2026-12-02 紀錄](ha-os-security-20261202.md)逐一相同。
   新增的 12 顆 `.deb` 從這個快照實際下載，逐顆 SHA-256 等於已驗章 index，`dpkg-deb -f` 的 Package／Version／Architecture 全部吻合；
-  `dpkg --compare-versions` 確認每個釘選版本都大於映像裡的舊版本，並等於 grype 給的修補版本。
+  `dpkg --compare-versions` 確認每個釘選版本都大於映像裡的舊版本，並且不低於 grype 給的修補版本（`bsdutils` 的釘選帶 epoch `1:`，grype 的修補版本沒寫 epoch，所以是「不低於」而不是字面相等）。
 
 | 套件 | 釘選版本 | Architecture | `.deb` SHA-256 |
 |---|---|---|---|
